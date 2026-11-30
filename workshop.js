@@ -116,7 +116,11 @@ function renderBench() {
   $('sample-number').textContent = `Sample ${r.id}`;
   $('sample-title').textContent = `${r.substrateInfo.name} · ${t.name}`;
   $('sample-description').textContent = r.substrateInfo.structure;
-  $('sample-protocol').textContent = `${t.heated ? 'Pretreatment: 60°C, 5 min.' : 'No heat pretreatment.'} 100 µl substrate + 100 µl ${t.enzyme === 'none' ? 'Tris' : t.enzyme === 'alpha' ? 'diluted saliva' : 'isoamylase'}. Incubation: 37°C, 30 min; then ice.`;
+  const preparation = t.heated
+    ? 'Heat the substrate alone at 60°C for 5 min.'
+    : 'Keep the substrate at room temperature before mixing.';
+  const addition = t.enzyme === 'none' ? 'Tris buffer' : t.enzyme === 'alpha' ? 'diluted saliva' : 'isoamylase';
+  $('sample-protocol').textContent = `${preparation} Then mix 100 µl of this substrate with 100 µl of ${addition}. Incubate the mixture at 37°C for 30 min, then place it on ice.`;
   const prediction = $('prediction');
   prediction.querySelector('[data-legacy]')?.remove();
   if (record.prediction && ![...prediction.options].some(option => option.value === record.prediction)) {
@@ -302,7 +306,7 @@ function report() {
   writtenSection('industry', '13:00–13:45 — STARCH AND BREWING');
   lines.push('14:00–15:45 — VIRTUAL STARCH LAB', '',
     'PROVENANCE: LabManual_2023-2024_Danish.docx, Section A. All displayed results are authored, qualitative teaching scenarios, not experimental measurements. Colours, Rf values and darkness are illustrative; no quantitative yields can be inferred.',
-    'PROTOCOL: 60°C for 5 min where heated; 100 µl substrate + 100 µl diluted saliva / isoamylase / Tris; all reactions 37°C for 30 min, then ice.',
+    'PROTOCOL: Heat the substrate alone at 60°C for 5 min for heated samples. Keep untreated substrate at room temperature. Then mix 100 µl substrate with 100 µl diluted saliva, isoamylase or Tris buffer. Incubate each mixture at 37°C for 30 min, then place it on ice.',
     'TLC standards (illustrative Rf): ' + M.standards.map(s => `${s.name} DP${s.dp} ${s.rf.toFixed(2)}`).join('; '), '');
   for (const s of M.samples) {
     const r = M.result(s.id), record = state.records[s.id];

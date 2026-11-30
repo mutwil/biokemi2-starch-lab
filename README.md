@@ -41,7 +41,7 @@ Answers are saved only in the current browser when storage is available. **Downl
 
 ## The original 15 conditions
 
-Numbers match the manual. “Heated” refers to **60°C for 5 min before the reaction**. All reactions use **37°C for 30 min**, including those with untreated substrate.
+Numbers match the manual. For heated samples, **heat the substrate alone at 60°C for 5 min**, then add diluted saliva, isoamylase or Tris buffer. All reactions use **37°C for 30 min**, including those with untreated substrate.
 
 | Substrate | Tris, untreated | Tris, heated | Saliva, untreated | Saliva, heated | Isoamylase, heated |
 |---|---:|---:|---:|---:|---:|

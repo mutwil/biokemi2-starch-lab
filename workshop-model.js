@@ -11,11 +11,11 @@
     { id: 'amylose', name: '“Pure amylose” starch', short: 'Amylose starch', source: 'Transgenic barley preparation in the manual', structure: 'Amylose-rich material, idealized here as unbranched α(1→4) chains. Linear does not necessarily mean accessible.', heat: 'Limited accessibility is retained after this mild heat treatment. Actual behaviour depends on the preparation.' }
   ];
   const treatments = [
-    { id: 'control-native', name: 'Tris · untreated', short: 'Tris / untreated', enzyme: 'none', heated: false },
-    { id: 'control-heated', name: 'Tris · heat-treated', short: 'Tris / heated', enzyme: 'none', heated: true },
-    { id: 'saliva-native', name: 'Saliva · untreated', short: 'Saliva / untreated', enzyme: 'alpha', heated: false },
-    { id: 'saliva-heated', name: 'Saliva · heat-treated', short: 'Saliva / heated', enzyme: 'alpha', heated: true },
-    { id: 'iso-heated', name: 'Isoamylase · heat-treated', short: 'Isoamylase / heated', enzyme: 'iso', heated: true }
+    { id: 'control-native', name: 'Untreated substrate + Tris', short: 'Untreated substrate + Tris', enzyme: 'none', heated: false },
+    { id: 'control-heated', name: 'Preheated substrate + Tris', short: 'Preheated substrate + Tris', enzyme: 'none', heated: true },
+    { id: 'saliva-native', name: 'Untreated substrate + saliva', short: 'Untreated substrate + saliva', enzyme: 'alpha', heated: false },
+    { id: 'saliva-heated', name: 'Preheated substrate + saliva', short: 'Preheated substrate + saliva', enzyme: 'alpha', heated: true },
+    { id: 'iso-heated', name: 'Preheated substrate + isoamylase', short: 'Preheated substrate + isoamylase', enzyme: 'iso', heated: true }
   ];
   const samples = treatments.flatMap((t, ti) => substrates.map((s, si) => ({ id: ti * 3 + si + 1, substrate: s.id, treatment: t.id })));
   const standards = [
