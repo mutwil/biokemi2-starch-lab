@@ -38,3 +38,5 @@ The four questions are adapted into English inline. The approximate 46% potato a
 Questions, figures, answers and the virtual lab load from the same static site. The offline ZIP contains all required local assets and the two optional original PDFs. Research links are optional further reading and require internet access.
 
 Answers are stored only in the browser and exported by the student. No student work is uploaded to GitHub. The instructor supplies the password for the answer discussions and original answer sheet.
+
+The glossary follows the terminology in the lectures and source assignment. Definitions of β-amylase action and starch gelatinization were checked against the [IUBMB enzyme entry](https://iubmb.qmul.ac.uk/enzyme/EC3/2/1/2.html) and a [potato starch gelatinization study](https://doi.org/10.1016/S0963-9969(01)00134-X).

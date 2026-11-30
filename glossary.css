@@ -1,0 +1,6 @@
+.term-help { cursor:help; text-decoration:underline dotted; text-decoration-color:currentColor; text-underline-offset:.2em; text-decoration-thickness:1px; }
+.term-help:focus-visible { outline:2px solid currentColor; outline-offset:2px; border-radius:2px; }
+#term-definition { position:fixed; z-index:10000; box-sizing:border-box; width:max-content; max-width:min(21rem, calc(100vw - 16px)); padding:.65rem .85rem; border:1px solid #73918c; border-radius:.5rem; background:#143932; color:#fff; box-shadow:0 3px 14px #0003; font:normal .94rem/1.45 system-ui,sans-serif; text-align:left; }
+#course-glossary dt { font-weight:700; margin-top:.8rem; }
+#course-glossary dd { margin:.15rem 0; }
+@media print { .term-help { text-decoration:none; } #term-definition,#course-glossary { display:none; } }

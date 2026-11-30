@@ -8,7 +8,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / '_site'
 PUBLIC = (
-    'index.html', 'workshop.css', 'workshop.js', 'workshop-model.js',
+    'index.html', 'glossary.js', 'glossary.css', 'workshop.css', 'workshop.js', 'workshop-model.js',
     'instructor.html', 'simulation.html', 'EXERCISE.md', 'START-HERE.txt', 'SOURCES.md',
     'assets/starch-synthesis.png', 'assets/starch-degradation.png',
     'assets/glycogen-branches.png', 'assets/potato-glucans.png', 'assets/barley-amylose.png',

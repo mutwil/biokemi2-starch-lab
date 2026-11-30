@@ -71,6 +71,18 @@ function selectSample(id) {
   $('sample-number').scrollIntoView({ block: 'start' });
   field.focus({ preventScroll: true });
 }
+for (const button of document.querySelectorAll('[data-view-diagram]')) {
+  button.addEventListener('click', () => {
+    selectSample(button.dataset.viewDiagram);
+    $('back-to-debranch').hidden = false;
+    if (after) {
+      $('structure-after').focus({preventScroll: true});
+      $('molecule').scrollIntoView({block: 'center'});
+    } else {
+      $('run-message').textContent = 'Predict and run this sample to see its after-reaction diagram.';
+    }
+  });
+}
 function checkPrediction(result, record) {
   if (!record.revealed || !record.prediction) return null;
   const outcomes = {
@@ -224,7 +236,10 @@ function renderMolecule() {
     return `<g><title>α(1→${b.type === '14' ? '4' : '6'})${b.cut ? ' cleaved' : ' intact'}</title><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${colour}" stroke-width="3" ${b.cut ? 'stroke-opacity=".2" stroke-dasharray="3 5"' : b.type === '16' ? 'stroke-dasharray="5 3"' : ''}/>${b.cut ? `<path d="M${mx-5} ${my-5}l10 10m0-10l-10 10" stroke="#bb514c" stroke-width="2.5"/>` : `<text x="${mx + (b.type === '16' ? 15 : 0)}" y="${my-8}" text-anchor="middle" font-size="11" fill="${colour}">${b.type === '14' ? 'α1–4' : 'α1–6'}</text>`}</g>`;
   }).join('');
   const residues = graph.nodes.map(n => `<g transform="translate(${n.x},${n.y})"><title>Glucose residue ${n.id + 1}${n.reducing ? ', reducing end: free anomeric C1' : ''}${n.nonreducing ? ', nonreducing end' : ''}</title><path d="M16 0L8 14H-8L-16 0L-8-14H8Z" fill="#e5f1e9" stroke="#517565" stroke-width="1.6"/><path d="M-8-14V-33" stroke="#517565" stroke-width="1.6"/><circle cx="8" cy="-14" r="7" fill="#f7fafb"/><g font-size="10" text-anchor="middle" fill="#32544b"><text x="8" y="-10">O</text><text x="10" y="4">1</text><text x="-10" y="4">4</text><text x="-8" y="-36">6</text></g>${n.reducing ? '<circle cx="21" cy="26" r="10" fill="#315eae"/><text x="21" y="30" font-size="11" text-anchor="middle" fill="white">R</text>' : ''}${n.nonreducing ? '<circle cx="-21" cy="26" r="10" fill="#1b7555"/><text x="-21" y="30" font-size="11" text-anchor="middle" fill="white">N</text>' : ''}</g>`).join('');
-  $('molecule').innerHTML = `<svg viewBox="0 0 650 285" role="img" aria-label="${after ? 'After representative cleavage' : 'Before reaction'}: ${graph.nodes.filter(n => n.reducing).length} reducing ends, ${graph.nodes.filter(n => n.nonreducing).length} nonreducing ends; ${graph.bonds.filter(b => b.cut).length} bonds cleaved in this schematic"><text x="20" y="26" font-size="13" fill="#4f6969">${after ? 'After representative cleavage · × marks a cut' : 'Before reaction · schematic fragment'}</text>${lines}${residues}</svg>`;
+  const cutCount = graph.bonds.filter(b => b.cut).length;
+  let caption = 'Before reaction';
+  if (after) caption = cutCount ? 'After reaction · × marks a cleaved bond' : 'After reaction · all bonds intact';
+  $('molecule').innerHTML = `<svg viewBox="0 0 650 285" role="img" aria-label="Sample ${state.selected}. ${caption}. ${graph.nodes.filter(n => n.reducing).length} reducing ends, ${graph.nodes.filter(n => n.nonreducing).length} nonreducing ends; ${cutCount} bonds cleaved in this schematic"><text x="20" y="26" font-size="13" fill="#4f6969">Sample ${state.selected} · ${caption}</text>${lines}${residues}</svg>`;
   $('structure-before').setAttribute('aria-pressed', String(!after));
   $('structure-after').setAttribute('aria-pressed', String(after));
 }
@@ -439,7 +454,7 @@ for (const exercise of document.querySelectorAll('.selection-exercise')) {
     return {field, note};
   });
   exercise.querySelector('.check-controls').hidden = false;
-  exercise.querySelector('button').addEventListener('click', () => {
+  exercise.querySelector('.check-selections').addEventListener('click', () => {
     let correct = 0;
     let missing = 0;
     for (const {field, note} of items) {
