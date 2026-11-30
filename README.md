@@ -22,7 +22,7 @@ The previously open afternoon slot now contains the virtual lab. Work in groups 
 1. Open the [day workbook](https://mutwil.github.io/biokemi2-starch-lab/), which starts with the schedule.
 2. Follow its links to the relevant session. The five morning question groups and four exam questions appear inline with their figures and answer choices.
 3. Attempt each exercise before unfolding its answer discussion.
-4. In the virtual lab, predict and run all 15 conditions. Check each prediction in the matrix and compare iodine signals and TLC lanes across substrates.
+4. In the virtual lab, predict and run all 15 conditions. Check each prediction in the matrix and compare tube colours and modelled bond cuts across substrates.
 5. Download the **day notebook**. It includes lecture and industry notes, theoretical answers, lab predictions and interpretations, and exam answers in chronological order.
 6. Submit using the instructor’s normal course channel. The website does not collect submissions.
 
@@ -33,7 +33,7 @@ Answers are saved only in the current browser when storage is available. **Downl
 ## Teaching materials
 
 - [Theoretical exercise](https://mutwil.github.io/biokemi2-starch-lab/#theory): five question groups on glucan structure, storage, enzyme roles, pathway maps and seedling staining.
-- [Virtual lab](https://mutwil.github.io/biokemi2-starch-lab/#brief): a 105-minute investigation with the full sample matrix, protocol and TLC guidance alongside the virtual bench and plate.
+- [Virtual lab](https://mutwil.github.io/biokemi2-starch-lab/#brief): a 105-minute investigation with the full sample matrix, protocol, iodine colour guide and virtual bench.
 - [Exam-style assignment](https://mutwil.github.io/biokemi2-starch-lab/#exam): four questions about β-amylolytic limits, with the supplied 46% potato and 43% maize values.
 - [Instructor guide](https://mutwil.github.io/biokemi2-starch-lab/instructor.html): facilitation and marking notes.
 - [Source and adaptation notes](SOURCES.md): provenance and scientific clarifications.
@@ -49,7 +49,6 @@ Numbers match the manual. For heated samples, **heat the substrate alone at 60°
 | Potato starch | 2 | 5 | 8 | 11 | 14 |
 | “Pure amylose” starch | 3 | 6 | 9 | 12 | 15 |
 
-The four TLC standards are glucose, maltose, maltotetraose and maltoheptaose. The plate shows sugars after staining and charring. Students compare the spots with their separate tube iodine assay.
 
 ## Virtual lab timing · 14:00–15:45
 
@@ -59,15 +58,15 @@ The four TLC standards are glucose, maltose, maltotetraose and maltoheptaose. Th
 | 14:10–14:30 | Predict all 15 conditions |
 | 14:30–14:50 | Reveal samples; inspect iodine and bond-cleavage diagrams |
 | 14:50–14:55 | Break |
-| 14:55–15:20 | Interpret TLC using standards and matched controls |
+| 14:55–15:20 | Compare tube colours and bond diagrams with matched controls |
 | 15:20–15:35 | Compare all three substrates |
 | 15:35–15:45 | Review the results table and interpretation questions, then export the notebook |
 
 ## Scientific scope and provenance
 
-The experimental matrix, pretreatment, incubation conditions and TLC standards come from `LabManual_2023-2024_Danish.docx`, Section A and its afternoon continuation. The source manual and complete slide decks are not redistributed. Selected theoretical-exercise figures and the two original Danish exam PDFs are included; see SOURCES.md. Section B, the Arabidopsis wet-lab experiment, is not included.
+The experimental matrix, pretreatment and incubation conditions come from `LabManual_2023-2024_Danish.docx`, Section A. The source manual and complete slide decks are not redistributed. Selected theoretical-exercise figures and the two original Danish exam PDFs are included; see SOURCES.md. Section B, the Arabidopsis wet-lab experiment, is not included.
 
-**The virtual lab’s analytical outputs are authored, qualitative teaching scenarios, not measured laboratory results.** Colours, migration positions and band darkness are illustrative and must not be used to estimate yields or concentrations. The small molecular sketch and the optional particle sandbox do not generate the analytical dataset.
+**The virtual lab’s analytical outputs are authored, qualitative teaching scenarios, not measured laboratory results.** Tube colours and intensities are illustrative and must not be used to estimate yields or concentrations. The small molecular sketch and the optional particle sandbox do not generate the analytical dataset.
 
 Heating at 60°C for 5 min is not assumed to completely gelatinize every preparation. The amylose-rich preparation is idealized as unbranched. The exercise contains saliva and isoamylase treatments; β-amylase is present only in the separate optional sandbox.
 
@@ -89,7 +88,7 @@ Push to `main` to run the tests, build the site and deploy through GitHub Action
 | File | Purpose |
 |---|---|
 | `index.html` | Full day workbook and all exercises |
-| `workshop.js` | Saved answers across the day, notebook export, result reveal, TLC and molecular diagrams |
+| `workshop.js` | Saved answers across the day, notebook export, result reveal and molecular diagrams |
 | `workshop-model.js` | Qualitative scenarios and linkage connectivity |
 | `workshop.css` | Screen and print styles |
 | `EXERCISE.md` | GitHub-readable afternoon lab worksheet |

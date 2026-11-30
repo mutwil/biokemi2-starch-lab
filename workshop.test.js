@@ -30,7 +30,6 @@ test('all 15 conditions retain the manual’s sample numbering and no extra trea
 });
 test('heat controls do not hydrolyse polymer; isoamylase cannot act on an unbranched substrate', () => {
   for (const id of [1,2,3,4,5,6,15]) assert.equal(M.molecule(id, true).bonds.filter(b => b.cut).length, 0);
-  assert.deepEqual(M.result(15).bands, M.result(6).bands);
   assert.deepEqual(M.result(15).iodine, M.result(6).iodine);
 });
 test('cleavage specificity, residue conservation and one reducing end per component hold for every sketch', () => {
@@ -64,20 +63,16 @@ test('nonreducing labels follow remaining connectivity, not just where a branch 
     }
   }
 });
-test('standards and sugar-stained spots stay within plate bounds', () => {
-  assert.deepEqual(M.standards.map(s => s.dp), [1,2,4,7]);
-  for (const s of M.samples) {
-    const r = M.result(s.id);
-    for (const b of r.bands) {
-      assert.ok(b.rf >= 0 && b.rf <= 1 && b.strength > 0 && b.strength <= 1);
-    }
-    assert.equal(r.bands.some(b => b.rf === M.standards[0].rf), false, 'no complete glucose conversion scenario');
+test('each tube has a selectable colour and a qualitative iodine signal', () => {
+  for (const sample of M.samples) {
+    const {hue, strength} = M.result(sample.id).iodine;
+    assert.ok(Object.hasOwn(M.iodineChoices, hue));
+    assert.ok(strength > 0 && strength <= 1);
   }
 });
 test('scenario comparisons expose accessibility and preserve debranched iodine-positive chains', () => {
-  assert.deepEqual(M.result(7).bands,M.result(10).bands);
+  assert.deepEqual(M.result(7).iodine,M.result(10).iodine);
   assert.equal(M.result(8).extent,'limited'); assert.equal(M.result(11).extent,'more');
   assert.equal(M.result(9).extent,'limited'); assert.equal(M.result(12).extent,'limited');
-  assert.ok(M.result(14).bands.some(b => b.kind === 'dextrins' && b.strength > 0));
   assert.ok(M.result(14).iodine.strength > 0);
 });

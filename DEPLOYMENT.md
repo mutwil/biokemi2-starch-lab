@@ -18,7 +18,7 @@ python3 scripts/build.py
 python3 -m http.server 8000 --directory _site
 ```
 
-Open http://localhost:8000/. Verify the schedule links, theory selections, exam answers, reload persistence, sample reveal, the sugar-stained TLC plate and its label tooltips, whole-day notebook export and printing after changing their code. The site works directly from local files too.
+Open http://localhost:8000/. Verify the schedule links, theory selections, exam answers, reload persistence, sample reveal, matched tube comparisons, whole-day notebook export and printing after changing their code. The site works directly from local files too.
 
 The build copies an explicit list of public teaching files into `_site/`, validates local links, and generates the offline ZIP. The allowlist includes selected source figures and the Danish question PDF and the encrypted answer materials. Other source files, browser answers, screenshots and local QA outputs are not copied.
 
@@ -51,6 +51,6 @@ Pages is configured to use **GitHub Actions**, not a branch directory. If recrea
 
 ## Teaching boundaries
 
-Do not present the qualitative scenarios as measured results or use their darkness or migration positions for quantitative inference. Archived experimental data would need treatment labels, standards, detection method and provenance before replacing the scenarios.
+Do not present the qualitative scenarios as measured results or use their colour intensity for quantitative inference. Archived experimental data would need treatment labels, matched controls, detection method and provenance before replacing the scenarios.
 
 The encrypted answer bundle works online and offline. To edit it locally, use python3 scripts/answer_key.py open /private/path/answers.json and then seal in place of open. Both commands prompt for the password. Student answers stay in browser storage and exported notebooks. Do not add student notebooks to the repository. Course announcements and student communication remain with the instructor.

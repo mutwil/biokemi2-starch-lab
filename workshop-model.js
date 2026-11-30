@@ -24,16 +24,11 @@
     { id: 'iso-heated', name: 'Preheated substrate + isoamylase', short: 'Preheated substrate + isoamylase', enzyme: 'iso', heated: true }
   ];
   const samples = treatments.flatMap((t, ti) => substrates.map((s, si) => ({ id: ti * 3 + si + 1, substrate: s.id, treatment: t.id })));
-  const standards = [
-    { name: 'Glucose', dp: 1, rf: .83 }, { name: 'Maltose', dp: 2, rf: .68 },
-    { name: 'Maltotetraose', dp: 4, rf: .44 }, { name: 'Maltoheptaose', dp: 7, rf: .20 }
-  ];
   function sample(id) {
     const row = samples.find(s => s.id === Number(id));
     if (!row) throw new RangeError('Unknown sample');
     return { ...row, substrateInfo: substrates.find(s => s.id === row.substrate), treatmentInfo: treatments.find(t => t.id === row.treatment) };
   }
-  const band = (rf, strength, kind = 'small') => ({ rf, strength, kind });
   function result(id) {
     const s = sample(id), key = s.substrate, t = s.treatmentInfo;
     const nativeColour = key === 'glycogen' ? '#995b37' : key === 'potato' ? '#414c88' : '#203d87';
@@ -45,7 +40,6 @@
         potato: 'Amylose and the side chains of amylopectin both contribute to the blue-violet signal.',
         amylose: 'Long stretches of amylose form helices that bind iodine and give a blue signal.'
       }[key] };
-    let bands = [band(.025, .95, 'origin')];
     let outcome = 'Polymer remains; no enzyme-dependent hydrolysis in this control.';
     let explanation = t.heated
       ? 'This sample contains Tris buffer without added enzyme. The heat pretreatment can change chain accessibility while leaving the glycosidic bonds intact.'
@@ -54,25 +48,19 @@
     if (t.enzyme === 'alpha') {
       const accessible = key === 'glycogen' || (key === 'potato' && t.heated);
       extent = accessible ? 'more' : 'limited';
-      bands = accessible
-        ? [band(.025, .35, 'origin'), band(.095, .6, 'dextrins'), band(.20, .4), band(.44, .7), band(.55, .75), band(.68, .9)]
-        : [band(.025, .9, 'origin'), band(.095, .35, 'dextrins'), band(.44, .18), band(.55, .22), band(.68, .25)];
       iodine = { hue: accessible ? 'amber' : nativeHue, colour: accessible ? (key === 'glycogen' ? '#c78b40' : '#946248') : nativeColour,
         strength: accessible ? .35 : (t.heated ? .7 : .45),
         name: accessible ? 'Weaker brown / amber signal' : (key === 'potato' ? 'Blue-violet signal remains' : 'Blue signal remains'),
         note: accessible ? 'Shorter products bind iodine poorly; residual longer fragments can still stain. This is not a glucose assay.' : 'Long chains remain in this limited-accessibility scenario. A retained signal does not exclude some hydrolysis.' };
-      outcome = accessible ? 'More mobile small products, with residual larger dextrins.' : 'Limited hydrolysis: faint mobile products alongside retained polymer.';
+      outcome = accessible ? 'Accessible backbone bonds are cleaved, leaving shorter chains and residual dextrins.' : 'Limited backbone cleavage leaves much of the polymer intact.';
       explanation = 'Salivary α-amylase cleaves internal α(1→4) bonds, producing maltose, other maltooligosaccharides and, for branched substrates, branched limit dextrins. It does not remove α(1→6) junctions.';
     }
     if (t.enzyme === 'iso' && key !== 'amylose') {
       extent = 'debranch';
-      bands = key === 'glycogen'
-        ? [band(.025, .45, 'origin'), band(.085, .85, 'dextrins'), band(.14, .5, 'dextrins'), band(.20, .3)]
-        : [band(.025, .85, 'origin'), band(.07, .75, 'dextrins'), band(.13, .4, 'dextrins'), band(.20, .15)];
       iodine = { hue: key === 'glycogen' ? 'amber' : 'violet', colour: key === 'glycogen' ? '#ab7541' : '#34438e', strength: key === 'glycogen' ? .45 : .85,
         name: key === 'glycogen' ? 'Weak brown / amber complex' : 'Blue / violet signal retained',
         note: 'Debranching releases linear chains of different lengths. Long chains can still bind iodine; debranching need not erase the colour.' };
-      outcome = 'Debranched chains: mostly low-mobility material, with a distribution of chain lengths.';
+      outcome = 'Debranching releases linear chains of different lengths.';
       explanation = key === 'glycogen'
         ? 'Isoamylase hydrolyses the α(1→6) junctions in glycogen. The released linear chains retain their α(1→4) linkages.'
         : 'Isoamylase hydrolyses the α(1→6) junctions in amylopectin. The released linear chains and the amylose already present in potato starch can still bind iodine if they are sufficiently long.';
@@ -80,7 +68,7 @@
       outcome = 'No change from the heated control in the idealized unbranched substrate.';
       explanation = 'An unbranched α(1→4) chain has no α(1→6) target for isoamylase. Small effects in a real amylose-rich preparation could reflect residual branches or impurities.';
     }
-    return { ...s, iodine, bands, outcome, explanation, extent };
+    return { ...s, iodine, outcome, explanation, extent };
   }
   // A small linkage sketch, separate from the qualitative analytical scenarios.
   function molecule(id, reacted = false) {
@@ -113,5 +101,5 @@
     });
     return { nodes, bonds };
   }
-  return { substrates, treatments, samples, standards, iodineChoices, sample, result, molecule };
+  return { substrates, treatments, samples, iodineChoices, sample, result, molecule };
 });

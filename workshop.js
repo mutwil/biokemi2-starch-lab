@@ -13,16 +13,15 @@ const KEY = 'biokemi2-starch-lab-v2';
 // Keep the storage key so existing lab answers survive the full-day expansion.
 const answerFields = Array.from(document.querySelectorAll('[data-save]'));
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const blank = () => ({ selected: 1, plate: 'glycogen', answers: {}, records: Object.fromEntries(M.samples.map(s => [s.id, { prediction: '', hue: '', observation: '', revealed: false, source: '' }])) });
+const blank = () => ({ selected: 1, answers: {}, records: Object.fromEntries(M.samples.map(s => [s.id, { prediction: '', hue: '', observation: '', revealed: false, source: '' }])) });
 let state = blank(), after = false;
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   if (saved && typeof saved === 'object') {
     if (M.samples.some(s => s.id === saved.selected)) state.selected = saved.selected;
-    if (['all', ...M.substrates.map(s => s.id)].includes(saved.plate)) state.plate = saved.plate;
     // Preserve completed TLC prep from earlier workbooks in the student's download.
     for (const [key, value] of Object.entries(saved.answers || {})) {
-      if ((key === 'iodine-answer-mcq' || /^theory-6(?:-[a-d](?:-mcq)?)?$/.test(key)) && typeof value === 'string' && value) {
+      if ((['tlc-answer', 'tlc-answer-mcq', 'tube-plate-mcq', 'iodine-answer', 'iodine-answer-mcq', 'conclusion-mcq'].includes(key) || /^theory-6(?:-[a-d](?:-mcq)?)?$/.test(key)) && typeof value === 'string' && value) {
         state.answers[key] = value;
       }
     }
@@ -66,7 +65,6 @@ answerFields.forEach(input => {
 function selectSample(id) {
   state.selected = Number(id);
   after = state.records[state.selected].revealed;
-  if (state.plate !== 'all') state.plate = M.sample(id).substrate;
   $('run-message').textContent = '';
   save(); render();
   const field = after ? $('sample-number') : $('prediction');
@@ -230,165 +228,6 @@ function renderMolecule() {
   $('structure-before').setAttribute('aria-pressed', String(!after));
   $('structure-after').setAttribute('aria-pressed', String(after));
 }
-function bandDescription(b) {
-  const standard = M.standards.find(s => Math.abs(s.rf - b.rf) < .001);
-  const location = b.kind === 'origin' ? 'material near the origin' : b.kind === 'dextrins' ? 'unresolved low-mobility material' : standard ? `band co-migrating with ${standard.name.toLowerCase()} (DP${standard.dp})` : 'unassigned band between standards';
-  return `${location} at illustrative Rf ${b.rf.toFixed(2)}`;
-}
-
-// This example uses only the standards, so running it never reveals a student's sample.
-function setupTlcDemo() {
-  const demo = $('tlc-demo');
-  const button = $('tlc-demo-play');
-  const stages = [
-    [$('tlc-demo-stage').textContent, $('tlc-demo-caption').textContent],
-    ['2. Develop the plate', 'Capillary action draws solvent up the silica. Each sugar spends a different fraction of time moving with the solvent. Dotted outlines track the colourless sugars during the run.'],
-    ['3. Detect the sugars', 'Remove the plate, mark the solvent front and dry the plate. Sugar staining and heating reveal four spots. Glucose travelled farthest in this solvent system.']
-  ];
-  const bands = M.standards.map(standard => {
-    const band = document.createElement('div');
-    band.className = 'tlc-demo-band';
-    const label = document.createElement('span');
-    label.textContent = standard.name;
-    band.append(label);
-    $('tlc-demo-spots').append(band);
-    return band;
-  });
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const duration = 8000;
-  let elapsed = 0;
-  let frame = 0;
-  function draw() {
-    const step = elapsed < 1000 ? 0 : elapsed < duration ? 1 : 2;
-    const progress = Math.max(0, (elapsed - 1000) / (duration - 1000));
-    const front = 8 + 80 * progress;
-    demo.style.setProperty('--front', front + '%');
-    bands.forEach((band, i) => {
-      band.style.bottom = (18 + M.standards[i].rf * Math.max(0, front - 18)) + '%';
-    });
-    if (demo.dataset.step !== String(step)) {
-      demo.dataset.step = step;
-      $('tlc-demo-stage').textContent = stages[step][0];
-      $('tlc-demo-caption').textContent = stages[step][1];
-    }
-    button.textContent = elapsed === duration ? 'Replay TLC run' : reducedMotion.matches ? 'Next TLC stage' : frame ? 'Pause' : elapsed ? 'Resume TLC run' : 'Play TLC run';
-  }
-  function pause() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    draw();
-  }
-  button.addEventListener('click', () => {
-    if (frame) { pause(); return; }
-    if (elapsed === duration) elapsed = 0;
-    else if (reducedMotion.matches) {
-      elapsed = elapsed < 1000 ? 4500 : duration;
-      draw(); return;
-    }
-    if (reducedMotion.matches) { draw(); return; }
-    const start = performance.now() - elapsed;
-    function tick(now) {
-      elapsed = Math.min(duration, now - start);
-      frame = elapsed < duration ? requestAnimationFrame(tick) : 0;
-      draw();
-    }
-    frame = requestAnimationFrame(tick);
-    draw();
-  });
-  reducedMotion.addEventListener('change', pause);
-  draw();
-}
-setupTlcDemo();
-const plateTip = $('plate-tip');
-let tipTerm = null;
-let pinnedTerm = null;
-function closePlateTip() {
-  tipTerm?.removeAttribute('aria-describedby');
-  tipTerm = pinnedTerm = null;
-  plateTip.hidden = true;
-}
-function showPlateTip(term) {
-  if (tipTerm !== term) closePlateTip();
-  tipTerm = term;
-  term.setAttribute('aria-describedby', 'plate-tip');
-  plateTip.textContent = term.dataset.definition;
-  plateTip.hidden = false;
-  positionPlateTip();
-}
-function positionPlateTip() {
-  if (!tipTerm) return;
-  const box = tipTerm.getBoundingClientRect();
-  if (box.bottom < 0 || box.top > innerHeight || box.right < 0 || box.left > innerWidth) { closePlateTip(); return; }
-  const left = Math.min(box.left, window.innerWidth - plateTip.offsetWidth - 8);
-  plateTip.style.left = Math.max(8, left) + 'px';
-  const top = box.bottom + 8;
-  plateTip.style.top = (top + plateTip.offsetHeight <= window.innerHeight ? top : Math.max(8, box.top - plateTip.offsetHeight - 8)) + 'px';
-}
-const plateElement = $('tlc-plate');
-for (const event of ['pointerover', 'focusin']) {
-  plateElement.addEventListener(event, e => {
-    const term = e.target.closest('.plate-term');
-    if (term) showPlateTip(term);
-  });
-}
-for (const event of ['pointerout', 'focusout']) {
-  plateElement.addEventListener(event, e => {
-    if (e.target === tipTerm && !pinnedTerm) closePlateTip();
-  });
-}
-function togglePlateTip(term) {
-  if (term === pinnedTerm) closePlateTip();
-  else { showPlateTip(term); pinnedTerm = term; }
-}
-document.addEventListener('click', e => {
-  const term = e.target.closest('.plate-term');
-  if (term) togglePlateTip(term);
-  else closePlateTip();
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closePlateTip();
-  else if (e.target.matches('.plate-term') && ['Enter', ' '].includes(e.key)) {
-    e.preventDefault();
-    togglePlateTip(e.target);
-  }
-});
-window.addEventListener('resize', closePlateTip);
-document.addEventListener('scroll', positionPlateTip, true);
-function tipAttrs(description) {
-  return `class="plate-term" role="button" tabindex="0" data-definition="${esc(description)}"`;
-}
-function renderPlate() {
-  closePlateTip();
-  $('plate-substrate').value = state.plate;
-  const rows = M.samples.filter(s => state.plate === 'all' || s.substrate === state.plate);
-  const lanes = [null, ...rows, null], width = state.plate === 'all' ? 1200 : 850;
-  const x = i => 90 + i * (width - 245) / (lanes.length - 1), y = rf => 350 - 280 * rf;
-  let svg = `<svg viewBox="0 0 ${width} 445" role="group" aria-label="Simulated TLC, sugar staining, samples ${rows.map(s => s.id).join(', ')}. Text description is available below."><rect width="${width}" height="445" fill="#f5f7fb"/><text x="24" y="28" font-size="15" fill="#334c5a">SUGAR STAINING / CHARRING · SIMULATED</text><path d="M45 70H${width - 145}" stroke="#95a8b5" stroke-dasharray="6 5"/><text ${tipAttrs('The solvent front is the farthest point the liquid reached before the plate was removed. Its distance from the origin is the denominator in Rf.')} x="${width - 135}" y="75" font-size="12" fill="#546975">Solvent front</text><path d="M45 350H${width - 145}" stroke="#7a8f9d"/><text ${tipAttrs('The origin is the pencil line where samples were spotted. Measure both the spot and the solvent-front distances from this line.')} x="${width - 135}" y="355" font-size="12" fill="#546975">Origin</text>`;
-  M.standards.forEach(s => {
-    svg += `<path d="M45 ${y(s.rf)}H${width - 145}" stroke="#cbd6df" stroke-dasharray="2 6"/><text ${tipAttrs(`DP means degree of polymerization. DP${s.dp} means ${s.dp} glucose ${s.dp === 1 ? 'unit (a single glucose molecule)' : 'units joined in a chain'}.`)} x="${width - 135}" y="${y(s.rf) - 2}" font-size="12" fill="#334c5a">${esc(s.name)} · DP${s.dp}</text><text ${tipAttrs(`Rf is the distance from the origin to the centre of a spot divided by the distance from the origin to the solvent front. Here ${s.name.toLowerCase()} travelled ${Math.round(100*s.rf)}% of the solvent-front distance.`)} x="${width - 135}" y="${y(s.rf) + 12}" font-size="11" fill="#536977">Rf ${s.rf.toFixed(2)}</text>`;
-  });
-  lanes.forEach((s, i) => {
-    const cx = x(i);
-    svg += `<text x="${cx}" y="379" text-anchor="middle" font-size="15" font-weight="700" fill="#2c4957">${s ? s.id : 'S'}</text>`;
-    if (!s) {
-      M.standards.forEach(ref => { svg += `<ellipse cx="${cx}" cy="${y(ref.rf)}" rx="11" ry="4.5" fill="#483d4d" opacity=".8"><title>${ref.name}, DP${ref.dp}, illustrative Rf ${ref.rf}</title></ellipse>`; });
-      svg += `<text ${tipAttrs('S marks a standards lane. Its mixture contains known sugars. Compare sample spots at the same height to suggest a possible identity.')} x="${cx}" y="401" text-anchor="middle" font-size="11" fill="#526976">Standards</text>`;
-    } else {
-      const r = M.result(s.id), record = state.records[s.id];
-      const treatment = r.treatmentInfo;
-      svg += `<text x="${cx}" y="400" text-anchor="middle" font-size="11" fill="#526976">${treatment.enzyme === 'none' ? 'Tris' : treatment.enzyme === 'alpha' ? 'Saliva' : 'Iso'}</text><text x="${cx}" y="416" text-anchor="middle" font-size="11" fill="#526976">${treatment.heated ? 'heated' : 'untreated'}</text>`;
-      if (!record.revealed) svg += `<rect x="${cx-18}" y="85" width="36" height="255" rx="10" fill="#e0e7ec"/><text x="${cx}" y="215" text-anchor="middle" font-size="20" fill="#697f8e">?</text>`;
-      else r.bands.forEach(b => {
-        svg += `<ellipse cx="${cx}" cy="${y(b.rf)}" rx="${b.kind === 'origin' ? 14 : 11}" ry="${b.kind === 'dextrins' ? 8 : 4.5}" fill="#483d4d" opacity="${b.strength}"><title>Sample ${s.id}: ${esc(bandDescription(b))}</title></ellipse>`;
-      });
-    }
-  });
-  svg += '</svg>';
-  $('tlc-plate').classList.toggle('all', state.plate === 'all');
-  $('tlc-plate').innerHTML = svg;
-  $('plate-status').textContent = `${rows.filter(s => state.records[s.id].revealed).length} / ${rows.length} displayed samples revealed. Grey lanes marked ? are hidden results. Dotted lines mark the mixed-standard reference positions.`;
-  $('plate-description').innerHTML = `<p>${M.standards.map(s => `${s.name} DP${s.dp}, Rf ${s.rf.toFixed(2)}`).join('; ') + '.'}</p><ul>${rows.map(s => `<li><strong>Sample ${s.id}:</strong> ${state.records[s.id].revealed ? M.result(s.id).bands.map(b => esc(bandDescription(b))).join('; ') : 'Result not yet revealed.'}</li>`).join('')}</ul>`;
-}
 function renderResults() {
   $('results-body').innerHTML = M.samples.map(s => {
     const r = M.result(s.id), record = state.records[s.id];
@@ -396,7 +235,7 @@ function renderResults() {
   }).join('');
   $('results-body').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => selectSample(b.dataset.edit)));
 }
-function render() { renderMatrix(); renderBench(); renderPlate(); renderResults(); }
+function render() { renderMatrix(); renderBench(); renderResults(); }
 $('prediction').addEventListener('input', () => {
   const record = state.records[state.selected];
   if (record.revealed && record.prediction) return;
@@ -452,7 +291,6 @@ $('run-sample').addEventListener('click', () => {
 });
 $('structure-before').addEventListener('click', () => { after = false; renderMolecule(); });
 $('structure-after').addEventListener('click', () => { after = true; renderMolecule(); });
-$('plate-substrate').addEventListener('change', () => { state.plate = $('plate-substrate').value; save(); renderPlate(); });
 function answerText(field) {
   if (field.tagName === 'FIELDSET') return field.querySelector(':checked')?.value || '';
   if (field.tagName === 'SELECT' && field.value) {
@@ -480,19 +318,19 @@ function report() {
   }
   writtenSection('industry', '13:00–13:45 — STARCH AND BREWING');
   lines.push('14:00–15:45 — VIRTUAL STARCH LAB', '',
-    'PROVENANCE: LabManual_2023-2024_Danish.docx, Section A. All displayed results are authored, qualitative teaching scenarios, not experimental measurements. Colours, Rf values and darkness are illustrative; no quantitative yields can be inferred.',
+    'PROVENANCE: LabManual_2023-2024_Danish.docx, Section A. All displayed results are authored, qualitative teaching scenarios, not experimental measurements. Tube colours and intensities are illustrative; no quantitative yields can be inferred.',
     'PROTOCOL: Heat the substrate alone at 60°C for 5 min for heated samples. Keep untreated substrate at room temperature. Then mix 100 µl substrate with 100 µl diluted saliva, isoamylase or Tris buffer. Incubate each mixture at 37°C for 30 min, then place it on ice.',
-    'TLC standards (illustrative Rf): ' + M.standards.map(s => `${s.name} DP${s.dp} ${s.rf.toFixed(2)}`).join('; '), '');
+    '');
   for (const s of M.samples) {
     const r = M.result(s.id), record = state.records[s.id];
     lines.push(`SAMPLE ${s.id}: ${r.substrateInfo.name}; ${r.treatmentInfo.name}`, `Reaction prediction: ${record.prediction || '(not recorded)'}`, `Tube colour prediction: ${M.iodineChoices[record.hue]?.label || '(not recorded)'}`);
     if (record.reviewed) lines.push('This sample includes an annotation made after its earlier result was revealed.');
-    if (record.revealed) lines.push(`Reveal: ${record.source === 'class' ? 'class comparison' : 'individual prediction first'}`, `Iodine: ${r.iodine.name}. ${r.iodine.note}`, `Products: ${r.outcome}`, `TLC / sugar staining: ${r.bands.map(bandDescription).join('; ')}`);
+    if (record.revealed) lines.push(`Reveal: ${record.source === 'class' ? 'class comparison' : 'individual prediction first'}`, `Iodine: ${r.iodine.name}. ${r.iodine.note}`, `Modelled outcome: ${r.outcome}`);
     else lines.push('Result: not revealed.');
     if (record.observation) lines.push(`Earlier observation: ${record.observation}`);
     lines.push('');
   }
-  const prompts = { 'tlc-answer': 'TLC assignments and uncertainty', 'iodine-answer': 'Earlier TLC exercise', 'iodine-answer-mcq': 'Earlier TLC detector comparison', controls: 'Controls and heat treatment', conclusion: 'Conclusion', transfer: 'Transfer to brewing / resistant starch' };
+  const prompts = { 'tlc-answer': 'Earlier TLC exercise', 'tlc-answer-mcq': 'Earlier TLC interpretation', 'tube-plate-mcq': 'Earlier tube and plate comparison', 'conclusion-mcq': 'Earlier plate conclusion', 'iodine-answer': 'Earlier TLC exercise', 'iodine-answer-mcq': 'Earlier TLC detector comparison', controls: 'Controls and heat treatment', conclusion: 'Conclusion', transfer: 'Transfer to brewing / resistant starch' };
   Object.entries(prompts).filter(([key]) => state.answers[key]).forEach(([key, title]) => lines.push(title.toUpperCase(), state.answers[key] || '(not recorded)', ''));
   writtenSection('lab', 'VIRTUAL LAB — INTERPRETATION QUESTIONS');
   writtenSection('exam', '16:00–17:00 — EXAM-STYLE ASSIGNMENT');

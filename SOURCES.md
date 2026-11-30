@@ -13,15 +13,15 @@ Sources from the supplied `theoretical exercise` folder:
 
 The source structure figures and seedling photos are reproduced from the supplied slides. Their original external provenance is not specified in those slides. Figures 1 and 2 reproduce the instructor-supplied synthesis and degradation diagrams. Numbered overlays link each red box to its corresponding reaction card.
 
-The morning workbook uses the first five question groups, ending with the four-part seedling analysis. In place of the source deck’s sixth question, students learn to interpret TLC in the afternoon by comparing their own sample lanes with the standards.
+The morning workbook uses the first five question groups, ending with the four-part seedling analysis.
 
 ## 14:00–15:45: virtual starch-degradation lab
 
-The design comes from `LabManual_2023-2024_Danish.docx`, Section A, “Enzymatisk hydrolyse af glukaner samt analyse af produkter”, and its afternoon TLC continuation.
+The design comes from `LabManual_2023-2024_Danish.docx`, Section A, “Enzymatisk hydrolyse af glukaner samt analyse af produkter”.
 
 The introductory tube-colour guide follows the manual’s appendix table on iodine complexation with starch chains. The dependence on chain length is also illustrated in the iodine-binding experiments in [Automated Assembly of Starch and Glycogen Polysaccharides](https://pmc.ncbi.nlm.nih.gov/articles/PMC8267850/).
 
-The original 15 conditions, sample numbers, 60°C pretreatment, 37°C incubation and four TLC standards are retained. **Iodine colours and TLC patterns are authored qualitative teaching scenarios, not measured results.** The source manual is not redistributed. The small linkage diagram and optional particle sandbox do not generate the analytical patterns.
+The original 15 conditions, sample numbers, 60°C pretreatment, and 37°C incubation are retained. **Iodine colours are authored qualitative teaching scenarios, not measured results.** The source manual is not redistributed. The small linkage diagram and optional particle sandbox do not determine the iodine colour.
 
 ## 16:00–17:00: exam-style assignment
 

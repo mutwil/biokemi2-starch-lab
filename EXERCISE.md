@@ -2,7 +2,7 @@
 
 **Biokemi 2 · 14:00–15:45 · Groups of 3–4**
 
-Work through all three substrates and all five treatments. By the end, your group should be able to use a matched control and two readouts to explain how substrate structure affects enzyme action. The workbook contains the sample matrix, the protocol and the plate-reading guide. [Open the virtual lab](https://mutwil.github.io/biokemi2-starch-lab/#brief).
+Work through all three substrates and all five treatments. By the end, your group should be able to use a matched control, the tube colour and the modelled bond changes to explain how substrate structure affects enzyme action. The workbook contains the sample matrix, the protocol and the iodine colour guide. [Open the virtual lab](https://mutwil.github.io/biokemi2-starch-lab/#brief).
 
 ## 14:00–14:10 · Compare the three substrates
 
@@ -20,7 +20,7 @@ Glycogen is highly branched. Potato starch contains mainly amylopectin, with som
 
 1. On the virtual bench, open sample 1 in the first treatment column.
 2. Choose the expected cleavage pattern. Salivary α-amylase cuts accessible α(1→4) bonds inside a chain. Isoamylase cuts α(1→6) branch junctions.
-3. Choose the tube colour you expect after adding iodine. Think about the lengths of the accessible chains left after incubation. Work down each treatment column until you have predicted all 15 outcomes. For one enzyme sample, identify the Tris control with the same substrate and pretreatment. You will need this pair when you read the plate.
+3. Choose the tube colour you expect after adding iodine. Think about the lengths of the accessible chains left after incubation. Work down each treatment column until you have predicted all 15 outcomes. For one enzyme sample, identify the Tris control with the same substrate and pretreatment. You will need this pair when you interpret the colours.
 
 ## 14:30–14:50 · Reveal and inspect
 
@@ -28,18 +28,13 @@ Use **Run virtual sample** for each of the 15 predictions. Read the verdict in t
 
 **14:50–14:55 · Break**
 
-## 14:55–15:20 · Read your TLC plate
+## 14:55–15:20 · Compare matched tubes
 
-Thin-layer chromatography (TLC) separates products as solvent travels up the plate. Choose a substrate to inspect under **Samples on the plate**.
-
-1. Read the sugar-stained plate. The origin is the starting line near the bottom. Find the two lanes marked **S**. They contain glucose, maltose, maltotetraose and maltoheptaose, with 1, 2, 4 and 7 glucose units respectively. These chain lengths are labelled **DP** on the plate.
-2. Compare your enzyme lane with its matched Tris control. Trace one band horizontally to the standard lanes. A match in height gives a candidate identity. Material remaining near the origin may include several long or branched products.
-3. Compare sample 8 with control 2. How can tube 8 retain its blue-violet iodine colour while a mobile product appears on TLC?
-4. Answer the plate questions and check the feedback. These readouts are qualitative. A darker spot alone cannot tell you how many milligrams of maltose formed.
+Compare potato starch controls 2 and 5. Which tube was preheated? Check whether a change in iodine intensity requires a bond to be cut. Next, compare saliva tube 8 with control 2, and saliva tube 11 with control 5. Which pair shows the larger colour change? Use the bond diagrams to explain how enzyme access could affect digestion. Discuss whether the iodine colour identifies a particular sugar.
 
 ## 15:20–15:35 · Compare across substrates
 
-Select **All 15 samples** on the plate. Compare sample 14 with its control (5) and sample 15 with its control (6). Both enzyme samples received isoamylase. Use the product patterns and substrate structures to explain why only one preparation releases chains.
+Compare sample 14 with its control (5) and sample 15 with its control (6). Both enzyme samples received isoamylase. Use the before/after diagrams and tube colours to explain why only one preparation releases chains.
 
 ## 15:35–15:45 · Finish your notebook
 
