@@ -237,6 +237,69 @@ function bandDescription(b, detector = state.detector) {
   return `${location} at illustrative Rf ${b.rf.toFixed(2)}${detector === 'iodine' ? ' (iodine-positive)' : ''}`;
 }
 function visibleBands(r, detector = state.detector) { return r.bands.filter(b => detector === 'char' ? b.strength > 0 : b.iodine > 0); }
+// This example uses only the standards, so running it never reveals a student's sample.
+function setupTlcDemo() {
+  const demo = $('tlc-demo');
+  const button = $('tlc-demo-play');
+  const stages = [
+    [$('tlc-demo-stage').textContent, $('tlc-demo-caption').textContent],
+    ['2. Develop the plate', 'Capillary action draws solvent up the silica. Each sugar spends a different fraction of time moving with the solvent. Dotted outlines track the colourless sugars during the run.'],
+    ['3. Detect the sugars', 'Remove the plate, mark the solvent front and dry the plate. Sugar staining and heating reveal four spots. Glucose travelled farthest in this solvent system.']
+  ];
+  const bands = M.standards.map(standard => {
+    const band = document.createElement('div');
+    band.className = 'tlc-demo-band';
+    const label = document.createElement('span');
+    label.textContent = standard.name;
+    band.append(label);
+    $('tlc-demo-spots').append(band);
+    return band;
+  });
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = 8000;
+  let elapsed = 0;
+  let frame = 0;
+  function draw() {
+    const step = elapsed < 1000 ? 0 : elapsed < duration ? 1 : 2;
+    const progress = Math.max(0, (elapsed - 1000) / (duration - 1000));
+    const front = 8 + 80 * progress;
+    demo.style.setProperty('--front', front + '%');
+    bands.forEach((band, i) => {
+      band.style.bottom = (18 + M.standards[i].rf * Math.max(0, front - 18)) + '%';
+    });
+    if (demo.dataset.step !== String(step)) {
+      demo.dataset.step = step;
+      $('tlc-demo-stage').textContent = stages[step][0];
+      $('tlc-demo-caption').textContent = stages[step][1];
+    }
+    button.textContent = elapsed === duration ? 'Replay TLC run' : reducedMotion.matches ? 'Next TLC stage' : frame ? 'Pause' : elapsed ? 'Resume TLC run' : 'Play TLC run';
+  }
+  function pause() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    draw();
+  }
+  button.addEventListener('click', () => {
+    if (frame) { pause(); return; }
+    if (elapsed === duration) elapsed = 0;
+    else if (reducedMotion.matches) {
+      elapsed = elapsed < 1000 ? 4500 : duration;
+      draw(); return;
+    }
+    if (reducedMotion.matches) { draw(); return; }
+    const start = performance.now() - elapsed;
+    function tick(now) {
+      elapsed = Math.min(duration, now - start);
+      frame = elapsed < duration ? requestAnimationFrame(tick) : 0;
+      draw();
+    }
+    frame = requestAnimationFrame(tick);
+    draw();
+  });
+  reducedMotion.addEventListener('change', pause);
+  draw();
+}
+setupTlcDemo();
 function renderPlate() {
   $('plate-substrate').value = state.plate;
   const rows = M.samples.filter(s => state.plate === 'all' || s.substrate === state.plate);
