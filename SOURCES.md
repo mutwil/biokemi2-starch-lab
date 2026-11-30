@@ -19,6 +19,8 @@ The morning workbook uses the first five question groups, ending with the four-p
 
 The design comes from `LabManual_2023-2024_Danish.docx`, Section A, “Enzymatisk hydrolyse af glukaner samt analyse af produkter”, and its afternoon TLC continuation.
 
+The introductory tube-colour guide follows the manual’s appendix table on iodine complexation with starch chains. The dependence on chain length is also illustrated in the iodine-binding experiments in [Automated Assembly of Starch and Glycogen Polysaccharides](https://pmc.ncbi.nlm.nih.gov/articles/PMC8267850/).
+
 The original 15 conditions, sample numbers, 60°C pretreatment, 37°C incubation and four TLC standards are retained. **Iodine colours and TLC patterns are authored qualitative teaching scenarios, not measured results.** The source manual is not redistributed. The small linkage diagram and optional particle sandbox do not generate the analytical patterns.
 
 ## 16:00–17:00: exam-style assignment
