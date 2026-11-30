@@ -32,9 +32,9 @@ Use **Run virtual sample** for each of the 15 predictions. Read the verdict in t
 
 Thin-layer chromatography (TLC) separates products as solvent travels up the plate. Choose a substrate to inspect under **Samples on the plate**.
 
-1. Select **Sugar staining / charring**. The origin is the starting line near the bottom. Find the two lanes marked **S**. They contain glucose, maltose, maltotetraose and maltoheptaose, with 1, 2, 4 and 7 glucose units respectively. These chain lengths are labelled **DP** on the plate.
+1. Read the sugar-stained plate. The origin is the starting line near the bottom. Find the two lanes marked **S**. They contain glucose, maltose, maltotetraose and maltoheptaose, with 1, 2, 4 and 7 glucose units respectively. These chain lengths are labelled **DP** on the plate.
 2. Compare your enzyme lane with its matched Tris control. Trace one band horizontally to the standard lanes. A match in height gives a candidate identity. Material remaining near the origin may include several long or branched products.
-3. Switch to **Iodine vapour** and compare the same pair. Look for a band visible in one view but faint or undetected in the other. Iodine detects suitable long glucan chains. Charring also reveals small sugars. The dotted guides mark reference positions in both views.
+3. Compare sample 8 with control 2. How can tube 8 retain its blue-violet iodine colour while a mobile product appears on TLC?
 4. Answer the plate questions and check the feedback. These readouts are qualitative. A darker spot alone cannot tell you how many milligrams of maltose formed.
 
 ## 15:20–15:35 · Compare across substrates

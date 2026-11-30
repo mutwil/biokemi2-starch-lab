@@ -49,7 +49,7 @@ Numbers match the manual. For heated samples, **heat the substrate alone at 60°
 | Potato starch | 2 | 5 | 8 | 11 | 14 |
 | “Pure amylose” starch | 3 | 6 | 9 | 12 | 15 |
 
-The four TLC standards are glucose, maltose, maltotetraose and maltoheptaose. Detection can be switched between iodine vapour and sugar staining/charring.
+The four TLC standards are glucose, maltose, maltotetraose and maltoheptaose. The plate shows sugars after staining and charring. Students compare the spots with their separate tube iodine assay.
 
 ## Virtual lab timing · 14:00–15:45
 
@@ -59,7 +59,7 @@ The four TLC standards are glucose, maltose, maltotetraose and maltoheptaose. De
 | 14:10–14:30 | Predict all 15 conditions |
 | 14:30–14:50 | Reveal samples; inspect iodine and bond-cleavage diagrams |
 | 14:50–14:55 | Break |
-| 14:55–15:20 | Interpret TLC using standards and both detection methods |
+| 14:55–15:20 | Interpret TLC using standards and matched controls |
 | 15:20–15:35 | Compare all three substrates |
 | 15:35–15:45 | Review the results table and interpretation questions, then export the notebook |
 

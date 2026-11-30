@@ -64,14 +64,12 @@ test('nonreducing labels follow remaining connectivity, not just where a branch 
     }
   }
 });
-test('standards and qualitative spots stay within plate bounds; short products do not stain with iodine', () => {
+test('standards and sugar-stained spots stay within plate bounds', () => {
   assert.deepEqual(M.standards.map(s => s.dp), [1,2,4,7]);
   for (const s of M.samples) {
     const r = M.result(s.id);
     for (const b of r.bands) {
       assert.ok(b.rf >= 0 && b.rf <= 1 && b.strength > 0 && b.strength <= 1);
-      assert.ok(b.iodine >= 0 && b.iodine <= 1);
-      if (b.kind === 'small') assert.equal(b.iodine,0);
     }
     assert.equal(r.bands.some(b => b.rf === M.standards[0].rf), false, 'no complete glucose conversion scenario');
   }
@@ -80,6 +78,6 @@ test('scenario comparisons expose accessibility and preserve debranched iodine-p
   assert.deepEqual(M.result(7).bands,M.result(10).bands);
   assert.equal(M.result(8).extent,'limited'); assert.equal(M.result(11).extent,'more');
   assert.equal(M.result(9).extent,'limited'); assert.equal(M.result(12).extent,'limited');
-  assert.ok(M.result(14).bands.some(b => b.iodine > 0));
+  assert.ok(M.result(14).bands.some(b => b.kind === 'dextrins' && b.strength > 0));
   assert.ok(M.result(14).iodine.strength > 0);
 });
