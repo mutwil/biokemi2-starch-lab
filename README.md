@@ -22,7 +22,7 @@ The previously open afternoon slot now contains the virtual lab. Work in groups 
 1. Open the [day workbook](https://mutwil.github.io/biokemi2-starch-lab/), which starts with the schedule.
 2. Follow its links to the relevant session. The five morning question groups and four exam questions appear inline with their figures and answer choices.
 3. Attempt each exercise before unfolding its answer discussion.
-4. In the virtual lab, predict the five conditions for your assigned substrate. Use the on-page guide to compare its iodine signals and TLC lanes, then reveal the class dataset.
+4. In the virtual lab, predict and run all 15 conditions. Check each prediction in the matrix and compare iodine signals and TLC lanes across substrates.
 5. Download the **day notebook**. It includes lecture and industry notes, theoretical answers, lab predictions and interpretations, and exam answers in chronological order.
 6. Submit using the instructor’s normal course channel. The website does not collect submissions.
 
@@ -56,7 +56,7 @@ The four TLC standards are glucose, maltose, maltotetraose and maltoheptaose. De
 | Time | Activity |
 |---|---|
 | 14:00–14:10 | Introduce substrates, enzymes and the experimental question |
-| 14:10–14:30 | Predict the five conditions for the assigned substrate |
+| 14:10–14:30 | Predict all 15 conditions |
 | 14:30–14:50 | Reveal samples; inspect iodine and bond-cleavage diagrams |
 | 14:50–14:55 | Break |
 | 14:55–15:20 | Interpret TLC using standards and both detection methods |

@@ -2,9 +2,9 @@
 
 **Biokemi 2 · 14:00–15:45 · Groups of 3–4**
 
-Work with one substrate for the first hour. By the end, your group should be able to use a matched control and two readouts to explain how an enzyme changed that substrate. The workbook contains the sample matrix, the protocol and the plate-reading guide. [Open the virtual lab](https://mutwil.github.io/biokemi2-starch-lab/#brief).
+Work through all three substrates and all five treatments. By the end, your group should be able to use a matched control and two readouts to explain how substrate structure affects enzyme action. The workbook contains the sample matrix, the protocol and the plate-reading guide. [Open the virtual lab](https://mutwil.github.io/biokemi2-starch-lab/#brief).
 
-## 14:00–14:10 · Choose your row
+## 14:00–14:10 · Compare the three substrates
 
 Glycogen is highly branched. Potato starch contains mainly amylopectin, with some amylose, packed in granules. The amylose-rich preparation is modelled as unbranched. Each has an α(1→4) backbone. In branched glucans, α(1→6) bonds attach the side chains.
 
@@ -16,30 +16,30 @@ Glycogen is highly branched. Potato starch contains mainly amylopectin, with som
 
 “Heated” means that the substrate received 60°C for 5 minutes **before** adding the enzyme or Tris buffer. Every reaction then incubated at 37°C for 30 minutes. Tris is the buffer control.
 
-## 14:10–14:30 · Predict your five samples
+## 14:10–14:30 · Predict all 15 outcomes
 
-1. On the virtual bench, open a numbered sample in your group’s row.
+1. On the virtual bench, open sample 1 in the first treatment column.
 2. Choose the expected cleavage pattern. Salivary α-amylase cuts accessible α(1→4) bonds inside a chain. Isoamylase cuts α(1→6) branch junctions.
-3. Repeat for your other four samples. For one enzyme sample, identify the Tris control with the same substrate and pretreatment. You will need this pair when you read the plate.
+3. Work down each treatment column until you have predicted all 15 outcomes. For one enzyme sample, identify the Tris control with the same substrate and pretreatment. You will need this pair when you read the plate.
 
 ## 14:30–14:50 · Reveal and inspect
 
-Use **Run virtual sample** for each prediction. The workbook jumps to the reaction endpoint. For your chosen pair, compare the iodine signals. On the enzyme sample, switch between **Before reaction** and **After reaction**, find the bond marked with a cross if one was cut, and follow the released chain. Use the observation field to record the sample numbers and one visible difference or similarity.
+Use **Run virtual sample** for each of the 15 predictions. Read the verdict in the matrix and select any incorrect prediction for its explanation. The workbook jumps to the reaction endpoint. For your chosen pair, compare the iodine signals. On the enzyme sample, switch between **Before reaction** and **After reaction**, find the bond marked with a cross if one was cut, and follow the released chain. Use the observation field to record the sample numbers and one visible difference or similarity.
 
 **14:50–14:55 · Break**
 
 ## 14:55–15:20 · Read your TLC plate
 
-Thin-layer chromatography (TLC) separates products as solvent travels up the plate. Select your substrate under **Samples on the plate**.
+Thin-layer chromatography (TLC) separates products as solvent travels up the plate. Choose a substrate to inspect under **Samples on the plate**.
 
 1. Select **Sugar staining / charring**. The origin is the starting line near the bottom. Find the two lanes marked **S**. They contain glucose, maltose, maltotetraose and maltoheptaose, with 1, 2, 4 and 7 glucose units respectively. These chain lengths are labelled **DP** on the plate.
 2. Compare your enzyme lane with its matched Tris control. Trace one band horizontally to the standard lanes. A match in height gives a candidate identity. Material remaining near the origin may include several long or branched products.
 3. Switch to **Iodine vapour** and compare the same pair. Look for a band visible in one view but faint or undetected in the other. Iodine detects suitable long glucan chains. Charring also reveals small sugars. The dotted guides mark reference positions in both views.
 4. Answer the plate questions and check the feedback. These readouts are qualitative. A darker spot alone cannot tell you how many milligrams of maltose formed.
 
-## 15:20–15:35 · Compare with the class
+## 15:20–15:35 · Compare across substrates
 
-Once your own five samples are complete, use **Reveal class dataset**. Compare sample 14 with its control (5) and sample 15 with its control (6). Both enzyme samples received isoamylase. Use the product patterns and substrate structures to explain why only one preparation releases chains.
+Select **All 15 samples** on the plate. Compare sample 14 with its control (5) and sample 15 with its control (6). Both enzyme samples received isoamylase. Use the product patterns and substrate structures to explain why only one preparation releases chains.
 
 ## 15:35–15:45 · Finish your notebook
 

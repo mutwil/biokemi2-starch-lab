@@ -74,18 +74,31 @@ function selectSample(id) {
   $('sample-number').scrollIntoView({ block: 'start' });
   field.focus({ preventScroll: true });
 }
+function checkPrediction(result, record) {
+  if (!record.revealed || !record.prediction) return null;
+  const outcomes = {
+    none: 'No enzymatic cleavage',
+    limited: 'Internal backbone cleavage',
+    more: 'Internal backbone cleavage',
+    debranch: 'Branch-point cleavage'
+  };
+  if (!Object.values(outcomes).includes(record.prediction)) return null;
+  const expected = outcomes[result.extent];
+  return { expected, correct: record.prediction === expected };
+}
 function renderMatrix() {
   $('matrix-body').innerHTML = M.substrates.map(s => `<tr><th scope="row">${esc(s.short)}</th>${M.treatments.map(t => {
     const sample = M.samples.find(x => x.substrate === s.id && x.treatment === t.id), r = state.records[sample.id];
-    const status = r.revealed ? 'Revealed' : r.prediction.trim() ? 'Prediction saved' : 'Predict';
-    return `<td><button class="sample-button ${r.revealed ? 'revealed' : ''}" data-sample="${sample.id}" aria-pressed="${sample.id === state.selected}" aria-label="Sample ${sample.id}: ${esc(s.short)}, ${esc(t.name)}, ${status}">${sample.id}<span>${status}</span></button></td>`;
+    const grade = checkPrediction(M.result(sample.id), r);
+    let status = r.prediction.trim() ? 'Prediction saved' : 'Predict';
+    if (r.revealed) status = r.prediction ? 'Ungraded' : 'No prediction';
+    if (grade) status = grade.correct ? 'Correct' : 'Incorrect';
+    return `<td><button class="sample-button ${r.revealed ? 'revealed' : ''}" data-grade="${grade ? status.toLowerCase() : ''}" data-sample="${sample.id}" aria-pressed="${sample.id === state.selected}" aria-label="Sample ${sample.id}: ${esc(s.short)}, ${esc(t.name)}, ${status}">${sample.id}<span>${status}</span></button></td>`;
   }).join('')}</tr>`).join('');
   $('matrix-body').querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => selectSample(b.dataset.sample)));
   const count = M.samples.filter(s => state.records[s.id].revealed).length;
-  const group = M.sample(state.selected).substrateInfo;
-  const groupCount = M.samples.filter(s => s.substrate === group.id && state.records[s.id].revealed).length;
-  $('progress').textContent = `${group.short}: ${groupCount} / 5 revealed · Class: ${count} / 15`;
-  $('reveal-all').disabled = count === 15;
+  const predicted = M.samples.filter(s => state.records[s.id].prediction.trim()).length;
+  $('progress').textContent = `${predicted} / 15 predictions · ${count} / 15 results`;
 }
 const nextBenchStep = document.createElement('button');
 nextBenchStep.type = 'button';
@@ -93,8 +106,7 @@ nextBenchStep.className = 'secondary';
 $('observation').closest('label').after(nextBenchStep);
 function updateNextStep() {
   const selected = M.sample(state.selected);
-  const group = M.samples.filter(s => s.substrate === selected.substrate);
-  const remaining = group.filter(s => !state.records[s.id].revealed);
+  const remaining = M.samples.filter(s => !state.records[s.id].revealed);
   const nextPrediction = remaining.find(s => !state.records[s.id].prediction);
   const next = nextPrediction || remaining[0];
   nextBenchStep.hidden = next?.id === selected.id;
@@ -102,9 +114,9 @@ function updateNextStep() {
     nextBenchStep.textContent = `Open sample ${next.id} to ${nextPrediction ? 'predict' : 'run'}`;
     nextBenchStep.onclick = () => selectSample(next.id);
   } else {
-    nextBenchStep.textContent = `Read the ${selected.substrateInfo.short.toLowerCase()} TLC plate`;
+    nextBenchStep.textContent = 'Read the full TLC plate';
     nextBenchStep.onclick = () => {
-      state.plate = selected.substrate;
+      state.plate = 'all';
       save(); renderPlate();
       $('tlc').scrollIntoView();
       $('plate-substrate').focus({ preventScroll: true });
@@ -132,11 +144,10 @@ function renderBench() {
   prediction.disabled = record.revealed;
   $('prediction-note').textContent = record.revealed
     ? (record.prediction ? 'Your earlier prediction is saved with this sample.' : 'The class reveal opened this sample before a prediction was recorded.')
-    : 'Choose an outcome for each of the five samples in your substrate row. Then return to run them.';
-  if (record.revealed && record.prediction && !prediction.selectedOptions[0]?.hasAttribute('data-legacy')) {
-    const outcome = {none: 'No enzymatic cleavage', more: 'Internal backbone cleavage',
-      limited: 'Internal backbone cleavage', debranch: 'Branch-point cleavage'}[r.extent];
-    const verdict = record.prediction === outcome ? 'Correct.' : 'The expected outcome is ' + outcome.toLowerCase() + '.';
+    : 'Predict the outcome for each of the 15 samples. Then run them and check your predictions in the matrix.';
+  const grade = checkPrediction(r, record);
+  if (grade) {
+    const verdict = grade.correct ? 'Correct.' : `Incorrect. The expected outcome is ${grade.expected.toLowerCase()}.`;
     $('prediction-note').textContent = verdict + ' ' + r.explanation;
   }
   $('observation').value = record.observation;
@@ -273,11 +284,6 @@ $('structure-before').addEventListener('click', () => { after = false; renderMol
 $('structure-after').addEventListener('click', () => { after = true; renderMolecule(); });
 $('plate-substrate').addEventListener('change', () => { state.plate = $('plate-substrate').value; save(); renderPlate(); });
 ['iodine','char'].forEach(mode => $('detect-' + mode).addEventListener('click', () => { state.detector = mode; save(); renderPlate(); }));
-$('reveal-all').addEventListener('click', () => {
-  if (!window.confirm('Reveal all remaining samples for class comparison? Existing predictions will be kept and locked. Missing predictions will be labelled as not recorded.')) return;
-  for (const record of Object.values(state.records)) if (!record.revealed) { record.revealed = true; record.source = 'class'; }
-  state.plate = 'all'; save(); render();
-});
 function answerText(field) {
   if (field.tagName === 'FIELDSET') return field.querySelector(':checked')?.value || '';
   if (field.tagName === 'SELECT' && field.value) {

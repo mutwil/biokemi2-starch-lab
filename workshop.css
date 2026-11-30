@@ -61,3 +61,6 @@ label[data-legacy-response][hidden] { display: none; }
 @media print { #starch-model { display: none; } }
 
 .substrate-image { display: block; width: 100%; height: auto; border-radius: 8px; }
+
+.sample-button[data-grade="incorrect"] { background: #ffebe6; color: #842b1d; border-color: #bb7567; }
+.sample-button.revealed[data-grade="incorrect"]:not([aria-pressed=true]) { background: #ffebe6; }
