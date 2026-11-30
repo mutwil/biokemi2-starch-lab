@@ -107,6 +107,14 @@ function renderMatrix() {
   }).join('')}</tr>`).join('');
   $('matrix-body').querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => selectSample(b.dataset.sample)));
   const count = M.samples.filter(s => state.records[s.id].revealed).length;
+  const selected = state.records[state.selected];
+  $('reset-reaction').disabled = !selected.prediction;
+  $('reset-colour').disabled = !selected.hue;
+  $('reset-sample').disabled = !selected.prediction && !selected.hue && !selected.revealed;
+  $('reset-all-samples').disabled = !M.samples.some(s => {
+    const record = state.records[s.id];
+    return record.prediction || record.hue || record.revealed;
+  });
   const predicted = M.samples.filter(s => state.records[s.id].prediction && state.records[s.id].hue).length;
   $('progress').textContent = `${predicted} / 15 tubes with both predictions · ${count} / 15 results`;
 }
@@ -272,6 +280,35 @@ $('prediction').addEventListener('input', () => {
   if (state.records[state.selected].revealed) return;
   state.records[state.selected].prediction = $('prediction').value;
   $('prediction').setCustomValidity(''); $('run-message').textContent = ''; save(); renderMatrix(); renderResults();
+});
+function resetPredictions(ids, fields, message) {
+  for (const id of ids) {
+    const record = state.records[id];
+    for (const field of fields) record[field] = '';
+    record.revealed = false;
+    record.source = '';
+  }
+  after = false;
+  save();
+  render();
+  $('run-message').textContent = message;
+}
+$('reset-reaction').addEventListener('click', () => {
+  resetPredictions([state.selected], ['prediction'], 'Choose a new reaction outcome.');
+  $('prediction').focus();
+});
+$('reset-colour').addEventListener('click', () => {
+  resetPredictions([state.selected], ['hue'], 'Choose a new iodine colour.');
+  $('hue-options').querySelector('input').focus();
+});
+$('reset-sample').addEventListener('click', () => {
+  resetPredictions([state.selected], ['prediction', 'hue'], `Sample ${state.selected} is ready for new predictions.`);
+  $('prediction').focus();
+});
+$('reset-all-samples').addEventListener('click', () => {
+  if (!window.confirm('Clear the reaction and colour predictions for all 15 samples and hide their results?')) return;
+  resetPredictions(M.samples.map(s => s.id), ['prediction', 'hue'], 'All 15 samples are ready for new predictions.');
+  $('prediction').focus();
 });
 $('run-sample').addEventListener('click', () => {
   const record = state.records[state.selected];
