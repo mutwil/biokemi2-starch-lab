@@ -31,7 +31,7 @@ Sources from the supplied `eksamenligende opgave` folder:
 - `eksamenslignende med svar uge 49.pdf`, reproduced as the original Danish suggested answers inside the locked exam discussion.
 - `eksamens_aswer_prese.pptx` and the folder’s `theoretical_exercise_slides_for-class_v1_answers.pptx`, checked as supporting answer presentations. Both contain the same sequence of four exam-question topics.
 
-The four questions are adapted into English inline. The approximate 46% potato and 43% maize β-amylolytic limits are given values from the assignment. They are not generated or independently verified experimental measurements in this workbook.
+The four questions are presented in Danish in the workbook. The approximate 46% potato and 43% maize β-amylolytic limits are given values from the assignment. They are not generated or independently verified experimental measurements in this workbook.
 
 ## Student work and access
 

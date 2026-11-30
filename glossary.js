@@ -108,17 +108,55 @@
     ['terminal', 'Located at the end of a chain.']
   ];
 
-  const definitions = new Map();
-  for (const [spellings, meaning] of entries) {
-    for (const spelling of spellings.split('|')) definitions.set(spelling.toLowerCase(), meaning);
+  const examTerms = [
+    ['β-amylolytisk grænse|β-amylolytiske grænse|β-amylolytiske grænser', 'Den andel af stivelsen eller glykogenet, som β-amylase kan frigøre som maltose under de givne forsøgsbetingelser.'],
+    ['semikrystallinsk|semikrystallinske', 'Et stivelseskorn indeholder både områder, hvor kæderne er pakket regelmæssigt, og områder, hvor de er mindre ordnede.'],
+    ['gelatinisering|gelatiniseret|gelatiniserede', 'Ved opvarmning i vand optager stivelseskornene vand og svulmer op. Deres ordnede struktur opløses helt eller delvist, så enzymer lettere kan nå kæderne.'],
+    ['stivelse|stivelsen|kartoffelstivelse|kartoffelstivelsen|kartoffelstivelsens|majsstivelse|majsstivelsen|majsstivelsens', 'Planters lager af glukose. Stivelse består typisk af amylose og amylopektin.'],
+    ['stivelseskorn|stivelseskornene', 'Små partikler i planteceller, hvor mange stivelseskæder er pakket sammen.'],
+    ['buffer', 'En opløsning, der modvirker ændringer i pH.'],
+    ['substrat|substratet', 'Det stof, et enzym virker på. Her undersøges stivelse eller glykogen.'],
+    ['amylopektin|amylopektinets', 'Den forgrenede del af stivelse. Sidekæderne er bundet til andre kæder med α(1→6)-bindinger.'],
+    ['amylose|amylosekæde|amylosekæden', 'Den del af stivelsen, der hovedsageligt består af lange, lineære kæder af glukose.'],
+    ['glykogen|glykogens|glykogenet', 'Et stærkt forgrenet lagerstof opbygget af glukose. Det findes blandt andet i lever og muskler.'],
+    ['maltose|maltosen|maltosemolekyle|maltosemolekyler', 'Et sukker, der består af to glukoseenheder bundet sammen med en α(1→4)-binding.'],
+    ['glukose|glukosemolekyle|glukoseenheder', 'Et simpelt sukker, der er byggesten i stivelse og glykogen.'],
+    ['β-amylase', 'Et enzym, der spalter α(1→4)-bindinger og frigør maltose fra kædernes ikke-reducerende ender.'],
+    ['α-amylase', 'Et enzym, der spalter α(1→4)-bindinger inde i tilstrækkeligt lange glukosekæder.'],
+    ['ikke-reducerende ende|ikke-reducerende ender', 'En kædeende, hvor kulstofatom 1 i den yderste glukoseenhed indgår i en binding til den næste enhed. Her kan β-amylase begynde.'],
+    ['reducerende ende', 'Den ende af kæden, hvor den yderste glukoseenhed har et frit anomert kulstofatom (C1), så ringen kan åbne sig.'],
+    ['α(1→4)|α(1→4)-bindinger|α(1→4)-binding', 'En binding fra kulstofatom 1 i én glukoseenhed til kulstofatom 4 i den næste. Den forlænger kæden.'],
+    ['α(1→6)|α(1→6)-bindinger|α(1→6)-bindingerne', 'En binding fra kulstofatom 1 i én glukoseenhed til kulstofatom 6 i en anden. I stivelse og glykogen danner den et forgreningspunkt.'],
+    ['forgrening|forgreningspunkt|forgreningspunkterne|forgreningerne', 'Det sted, hvor en sidekæde er bundet til en anden glukosekæde.'],
+    ['yderkæder|yderkæderne', 'De yderste kædestykker mellem den sidste forgrening og de ikke-reducerende ender.'],
+    ['forgreningstætheden|forgreningsmønster', 'Forgreningstætheden beskriver, hvor hyppigt kæderne forgrener sig. Forgreningsmønstret omfatter også forgreningernes placering.'],
+    ['forgreningsenzym', 'Et enzym, der flytter et kædestykke og danner en ny α(1→6)-binding.'],
+    ['afgrening', 'Spaltning af bindingerne ved forgreningspunkterne, så sidekæder frigøres.'],
+    ['isoamylase|pullulanase', 'Et afgrenende enzym, der kan spalte α(1→6)-bindinger og frigøre sidekæder.'],
+    ['disakkarid', 'Et sukker opbygget af to sukkerenheder, for eksempel maltose.'],
+    ['polysakkarider', 'Store molekyler opbygget af mange sukkerenheder. Stivelse og glykogen er eksempler.'],
+    ['maltoseudbyttet|maltoseudbytte|udbyttet', 'Den mængde maltose, der dannes, ofte angivet i forhold til mængden af substrat ved start.'],
+    ['forbehandling', 'Et trin, der udføres før selve enzymreaktionen.'],
+    ['starthastigheden', 'Hvor hurtigt der dannes produkt i begyndelsen af en reaktion.'],
+    ['enzympræparatet', 'Det enzymholdige materiale, der anvendes i forsøget.']
+  ];
+  function compile(terms) {
+    const definitions = new Map();
+    for (const [spellings, meaning] of terms) {
+      for (const spelling of spellings.split('|')) definitions.set(spelling.toLowerCase(), meaning);
+    }
+    const alternatives = [...definitions.keys()].sort((a, b) => b.length - a.length)
+      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives + ')(?![\\p{L}\\p{N}_])', 'giu');
+    return {definitions, pattern};
   }
-  const alternatives = [...definitions.keys()].sort((a, b) => b.length - a.length)
-    .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-  const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives + ')(?![\\p{L}\\p{N}_])', 'giu');
+  const english = compile(entries);
+  const danish = compile(examTerms);
   const skip = 'script,style,svg,canvas,textarea,input,select,button,a,summary,form,[contenteditable],.term-help,#term-definition,#course-glossary,[data-legacy-response],#sources,#group,#save-status';
 
   function annotate(node) {
     if (!node.parentElement || node.parentElement.closest(skip)) return;
+    const {pattern, definitions} = node.parentElement.closest('[lang="da"]') ? danish : english;
     const text = node.data;
     const parts = document.createDocumentFragment();
     let end = 0;
@@ -129,6 +167,7 @@
       term.tabIndex = 0;
       term.setAttribute('role', 'button');
       term.textContent = match[0];
+      term.dataset.definition = definitions.get(match[0].toLowerCase());
       parts.append(term);
       end = match.index + match[0].length;
     }
@@ -182,7 +221,8 @@
     clearTimeout(timer);
     if (term !== active) close();
     active = term;
-    tip.textContent = definitions.get(term.textContent.toLowerCase());
+    tip.lang = term.closest('[lang="da"]') ? 'da' : 'en';
+    tip.textContent = term.dataset.definition;
     term.setAttribute('aria-describedby', tip.id);
     tip.hidden = false;
     position();

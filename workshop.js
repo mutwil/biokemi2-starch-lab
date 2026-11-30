@@ -307,7 +307,11 @@ $('run-sample').addEventListener('click', () => {
 $('structure-before').addEventListener('click', () => { after = false; renderMolecule(); });
 $('structure-after').addEventListener('click', () => { after = true; renderMolecule(); });
 function answerText(field) {
-  if (field.tagName === 'FIELDSET') return field.querySelector(':checked')?.value || '';
+  if (field.tagName === 'FIELDSET') {
+    const radio = field.querySelector(':checked');
+    if (field.dataset.section === 'exam') return radio?.closest('label')?.textContent.trim() || '';
+    return radio?.value || '';
+  }
   if (field.tagName === 'SELECT' && field.value) {
     return field.selectedOptions[0].textContent;
   }
@@ -320,7 +324,7 @@ function report() {
     lines.push(title, '');
     answerFields.filter(field => field.dataset.section === section).forEach(field => {
       if (field.closest('[data-legacy-response]') && !field.value) return;
-      lines.push(field.dataset.prompt || field.dataset.save, answerText(field) || '(not recorded)', '');
+      lines.push(field.dataset.prompt || field.dataset.save, answerText(field) || (section === 'exam' ? '(ikke besvaret)' : '(not recorded)'), '');
     });
   }
   writtenSection('lectures', '09:00–10:45 — LECTURE NOTES');
@@ -348,8 +352,8 @@ function report() {
   const prompts = { 'tlc-answer': 'Earlier TLC exercise', 'tlc-answer-mcq': 'Earlier TLC interpretation', 'tube-plate-mcq': 'Earlier tube and plate comparison', 'conclusion-mcq': 'Earlier plate conclusion', 'iodine-answer': 'Earlier TLC exercise', 'iodine-answer-mcq': 'Earlier TLC detector comparison', controls: 'Controls and heat treatment', conclusion: 'Conclusion', transfer: 'Transfer to brewing / resistant starch' };
   Object.entries(prompts).filter(([key]) => state.answers[key]).forEach(([key, title]) => lines.push(title.toUpperCase(), state.answers[key] || '(not recorded)', ''));
   writtenSection('lab', 'VIRTUAL LAB — INTERPRETATION QUESTIONS');
-  writtenSection('exam', '16:00–17:00 — EXAM-STYLE ASSIGNMENT');
-  lines.push('Exam context: the source assignment gives β-amylolytic limits of approximately 46% for potato starch and 43% for maize starch. These are supplied question values, not outputs of the virtual lab.', 'Sources: theoretical exercise slides and worksheet; LabManual_2023-2024_Danish.docx Section A; eksamenslignende opgave uge 49.pdf and supplied answer materials. See SOURCES.md in the workbook repository.');
+  writtenSection('exam', '16:00–17:00 — EKSAMENSLIGNENDE OPGAVE');
+  lines.push('I opgaven er den β-amylolytiske grænse oplyst til ca. 46 % for kartoffelstivelse og 43 % for majsstivelse.', 'Sources: theoretical exercise slides and worksheet; LabManual_2023-2024_Danish.docx Section A; eksamenslignende opgave uge 49.pdf and supplied answer materials. See SOURCES.md in the workbook repository.');
   return lines.join('\n');
 }
 function download() {
@@ -360,7 +364,7 @@ document.querySelectorAll('#export-bottom, [data-action="export"]').forEach(butt
 document.querySelectorAll('#print-bottom, [data-action="print"]').forEach(button => button.addEventListener('click', () => window.print()));
 window.addEventListener('beforeprint', () => {
   document.querySelectorAll('.print-answer').forEach(el => el.remove());
-  document.querySelectorAll('textarea, select[data-save]').forEach(input => { const text = document.createElement('div'); text.className = 'print-answer'; text.textContent = answerText(input) || 'Answer: __________________________________________________________'; input.after(text); });
+  document.querySelectorAll('textarea, select[data-save]').forEach(input => { const text = document.createElement('div'); text.className = 'print-answer'; text.textContent = answerText(input) || (input.closest('[lang=da]') ? 'Svar: ' : 'Answer: ') + '__________________________________________________________'; input.after(text); });
 });
 window.addEventListener('afterprint', () => document.querySelectorAll('.print-answer').forEach(el => el.remove()));
 $('reset').addEventListener('click', () => {
@@ -455,6 +459,7 @@ for (const exercise of document.querySelectorAll('.selection-exercise')) {
   });
   exercise.querySelector('.check-controls').hidden = false;
   exercise.querySelector('.check-selections').addEventListener('click', () => {
+    const danish = Boolean(exercise.closest('[lang=da]'));
     let correct = 0;
     let missing = 0;
     for (const {field, note} of items) {
@@ -465,17 +470,21 @@ for (const exercise of document.querySelectorAll('.selection-exercise')) {
       const feedback = selected?.dataset.feedback;
       if (!choice) {
         missing++;
-        note.textContent = 'Choose an answer first.';
+        note.textContent = danish ? 'Vælg først et svar.' : 'Choose an answer first.';
         note.dataset.result = 'empty';
       } else if (selected?.hasAttribute('data-correct') || [].concat(accepted).includes(choice)) {
         correct++;
-        note.textContent = 'Correct. ' + (feedback || explanations[id]);
+        note.textContent = (danish ? 'Korrekt. ' : 'Correct. ') + (feedback || explanations[id]);
         note.dataset.result = 'correct';
       } else {
         const reaction = id.startsWith('theory-4-') && mapReactions.get(choice);
-        note.textContent = 'Try again. ' + (feedback || [reaction, hint].filter(Boolean).join(' '));
+        note.textContent = (danish ? 'Prøv igen. ' : 'Try again. ') + (feedback || [reaction, hint].filter(Boolean).join(' '));
         note.dataset.result = 'retry';
       }
+    }
+    if (danish) {
+      summary.textContent = missing ? 'Ikke besvaret.' : correct + ' af ' + items.length + ' rigtige.';
+      return;
     }
     summary.textContent = correct + ' of ' + items.length + ' correct.' +
       (missing ? ' Unanswered: ' + missing + '.' : '');
