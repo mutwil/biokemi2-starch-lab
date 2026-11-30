@@ -71,3 +71,7 @@ label[data-legacy-response][hidden] { display: none; }
 .iodine-key dt i { width: 1rem; height: 1rem; border: 1px solid #0002; border-radius: 50%; flex: none; }
 .iodine-key dd { margin: .25rem 0 0 1.6rem; }
 @media (max-width: 600px) { .iodine-key { grid-template-columns: 1fr; } }
+
+#hue-options label { display: flex; align-items: center; gap: .5rem; margin: .35rem 0; }
+#hue-options input { width: auto; margin: 0; }
+#hue-options i { width: .95rem; height: .95rem; border-radius: 50%; flex: none; }

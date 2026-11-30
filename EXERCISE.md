@@ -20,11 +20,11 @@ Glycogen is highly branched. Potato starch contains mainly amylopectin, with som
 
 1. On the virtual bench, open sample 1 in the first treatment column.
 2. Choose the expected cleavage pattern. Salivary α-amylase cuts accessible α(1→4) bonds inside a chain. Isoamylase cuts α(1→6) branch junctions.
-3. Work down each treatment column until you have predicted all 15 outcomes. For one enzyme sample, identify the Tris control with the same substrate and pretreatment. You will need this pair when you read the plate.
+3. Choose the tube colour you expect after adding iodine. Think about the lengths of the accessible chains left after incubation. Work down each treatment column until you have predicted all 15 outcomes. For one enzyme sample, identify the Tris control with the same substrate and pretreatment. You will need this pair when you read the plate.
 
 ## 14:30–14:50 · Reveal and inspect
 
-Use **Run virtual sample** for each of the 15 predictions. Read the verdict in the matrix and select any incorrect prediction for its explanation. The workbook jumps to the reaction endpoint. For your chosen pair, compare the iodine signals. On the enzyme sample, switch between **Before reaction** and **After reaction**, find the bond marked with a cross if one was cut, and follow the released chain. Use the observation field to record the sample numbers and one visible difference or similarity.
+Use **Run virtual sample** for each of the 15 predictions. Read the verdict in the matrix and select any incorrect prediction for its explanation. The workbook jumps to the reaction endpoint. For your chosen pair, compare the iodine signals. On the enzyme sample, switch between **Before reaction** and **After reaction**, find the bond marked with a cross if one was cut, and follow the released chain. Use the matrix to check both predictions and revisit any tube where the colour differed from your expectation.
 
 **14:50–14:55 · Break**
 

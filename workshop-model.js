@@ -10,6 +10,12 @@
     { id: 'potato', name: 'Potato starch', short: 'Potato starch', source: 'Storage starch from potato tuber', structure: 'Amylose and branched amylopectin packed into semi-crystalline granules.', heat: 'Partial improvement in accessibility is assumed. Heating at 60°C for 5 min is not a guarantee of complete gelatinization.' },
     { id: 'amylose', name: '“Pure amylose” starch', short: 'Amylose starch', source: 'Transgenic barley preparation in the manual', structure: 'Amylose-rich material, idealized here as unbranched α(1→4) chains. Linear does not necessarily mean accessible.', heat: 'Limited accessibility is retained after this mild heat treatment. Actual behaviour depends on the preparation.' }
   ];
+  const iodineChoices = {
+    blue: {label: 'Dark blue', swatch: '#203d87'},
+    violet: {label: 'Purple to blue-violet', swatch: '#665488'},
+    brown: {label: 'Brown', swatch: '#995b37'},
+    amber: {label: 'Weak brown to pale amber', swatch: '#d4a342'}
+  };
   const treatments = [
     { id: 'control-native', name: 'Untreated substrate + Tris', short: 'Untreated substrate + Tris', enzyme: 'none', heated: false },
     { id: 'control-heated', name: 'Preheated substrate + Tris', short: 'Preheated substrate + Tris', enzyme: 'none', heated: true },
@@ -31,9 +37,14 @@
   function result(id) {
     const s = sample(id), key = s.substrate, t = s.treatmentInfo;
     const nativeColour = key === 'glycogen' ? '#995b37' : key === 'potato' ? '#414c88' : '#203d87';
-    let iodine = { colour: nativeColour, strength: t.heated || key === 'glycogen' ? .85 : .48,
+    const nativeHue = { glycogen: 'brown', potato: 'violet', amylose: 'blue' }[key];
+    let iodine = { hue: nativeHue, colour: nativeColour, strength: t.heated || key === 'glycogen' ? .85 : .48,
       name: key === 'glycogen' ? 'Brown complex' : key === 'potato' ? 'Blue / violet complex' : 'Blue complex',
-      note: 'Long iodine-binding stretches remain. Accessibility also affects the signal.' };
+      note: {
+        glycogen: 'The short stretches between glycogen branches give a brown iodine complex.',
+        potato: 'Amylose and the side chains of amylopectin both contribute to the blue-violet signal.',
+        amylose: 'Long stretches of amylose form helices that bind iodine and give a blue signal.'
+      }[key] };
     let bands = [band(.025, .95, 'origin', .85)];
     let outcome = 'Polymer remains; no enzyme-dependent hydrolysis in this control.';
     let explanation = t.heated
@@ -46,9 +57,9 @@
       bands = accessible
         ? [band(.025, .35, 'origin', .32), band(.095, .6, 'dextrins', .22), band(.20, .4), band(.44, .7), band(.55, .75), band(.68, .9)]
         : [band(.025, .9, 'origin', .8), band(.095, .35, 'dextrins', .18), band(.44, .18), band(.55, .22), band(.68, .25)];
-      iodine = { colour: accessible ? (key === 'glycogen' ? '#c78b40' : '#946248') : nativeColour,
+      iodine = { hue: accessible ? 'amber' : nativeHue, colour: accessible ? (key === 'glycogen' ? '#c78b40' : '#946248') : nativeColour,
         strength: accessible ? .35 : (t.heated ? .7 : .45),
-        name: accessible ? 'Weaker brown / amber signal' : 'Substantial blue signal remains',
+        name: accessible ? 'Weaker brown / amber signal' : (key === 'potato' ? 'Blue-violet signal remains' : 'Blue signal remains'),
         note: accessible ? 'Shorter products bind iodine poorly; residual longer fragments can still stain. This is not a glucose assay.' : 'Long chains remain in this limited-accessibility scenario. A retained signal does not exclude some hydrolysis.' };
       outcome = accessible ? 'More mobile small products, with residual larger dextrins.' : 'Limited hydrolysis: faint mobile products alongside retained polymer.';
       explanation = 'Salivary α-amylase cleaves internal α(1→4) bonds, producing maltose, other maltooligosaccharides and, for branched substrates, branched limit dextrins. It does not remove α(1→6) junctions.';
@@ -58,7 +69,7 @@
       bands = key === 'glycogen'
         ? [band(.025, .45, 'origin', .25), band(.085, .85, 'dextrins', .25), band(.14, .5, 'dextrins', .12), band(.20, .3)]
         : [band(.025, .85, 'origin', .85), band(.07, .75, 'dextrins', .55), band(.13, .4, 'dextrins', .22), band(.20, .15)];
-      iodine = { colour: key === 'glycogen' ? '#ab7541' : '#34438e', strength: key === 'glycogen' ? .45 : .85,
+      iodine = { hue: key === 'glycogen' ? 'amber' : 'violet', colour: key === 'glycogen' ? '#ab7541' : '#34438e', strength: key === 'glycogen' ? .45 : .85,
         name: key === 'glycogen' ? 'Weak brown / amber complex' : 'Blue / violet signal retained',
         note: 'Debranching releases linear chains of different lengths. Long chains can still bind iodine; debranching need not erase the colour.' };
       outcome = 'Debranched chains: mostly low-mobility material, with a distribution of chain lengths.';
@@ -102,5 +113,5 @@
     });
     return { nodes, bonds };
   }
-  return { substrates, treatments, samples, standards, sample, result, molecule };
+  return { substrates, treatments, samples, standards, iodineChoices, sample, result, molecule };
 });

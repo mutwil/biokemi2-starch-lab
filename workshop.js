@@ -13,7 +13,7 @@ const KEY = 'biokemi2-starch-lab-v2';
 // Keep the storage key so existing lab answers survive the full-day expansion.
 const answerFields = Array.from(document.querySelectorAll('[data-save]'));
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const blank = () => ({ selected: 1, plate: 'glycogen', detector: 'char', answers: {}, records: Object.fromEntries(M.samples.map(s => [s.id, { prediction: '', observation: '', revealed: false, source: '' }])) });
+const blank = () => ({ selected: 1, plate: 'glycogen', detector: 'char', answers: {}, records: Object.fromEntries(M.samples.map(s => [s.id, { prediction: '', hue: '', observation: '', revealed: false, source: '' }])) });
 let state = blank(), after = false;
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
@@ -39,7 +39,7 @@ try {
     for (const s of M.samples) {
       const r = saved.records?.[s.id];
       if (r && typeof r.prediction === 'string' && typeof r.observation === 'string') {
-        state.records[s.id] = { prediction: r.prediction, observation: r.observation, revealed: r.revealed === true, source: r.source === 'class' ? 'class' : 'individual' };
+        state.records[s.id] = { prediction: r.prediction, hue: Object.hasOwn(M.iodineChoices, r.hue) ? r.hue : '', observation: r.observation, revealed: r.revealed === true, source: r.source === 'class' ? 'class' : 'individual' };
       }
     }
   }
@@ -70,7 +70,7 @@ function selectSample(id) {
   if (state.plate !== 'all') state.plate = M.sample(id).substrate;
   $('run-message').textContent = '';
   save(); render();
-  const field = after ? $('observation') : $('prediction');
+  const field = after ? $('sample-number') : $('prediction');
   $('sample-number').scrollIntoView({ block: 'start' });
   field.focus({ preventScroll: true });
 }
@@ -89,40 +89,37 @@ function checkPrediction(result, record) {
 function renderMatrix() {
   $('matrix-body').innerHTML = M.substrates.map(s => `<tr><th scope="row">${esc(s.short)}</th>${M.treatments.map(t => {
     const sample = M.samples.find(x => x.substrate === s.id && x.treatment === t.id), r = state.records[sample.id];
-    const grade = checkPrediction(M.result(sample.id), r);
-    let status = r.prediction.trim() ? 'Prediction saved' : 'Predict';
-    if (r.revealed) status = r.prediction ? 'Ungraded' : 'No prediction';
-    if (grade) status = grade.correct ? 'Correct' : 'Incorrect';
-    return `<td><button class="sample-button ${r.revealed ? 'revealed' : ''}" data-grade="${grade ? status.toLowerCase() : ''}" data-sample="${sample.id}" aria-pressed="${sample.id === state.selected}" aria-label="Sample ${sample.id}: ${esc(s.short)}, ${esc(t.name)}, ${status}">${sample.id}<span>${status}</span></button></td>`;
+    const result = M.result(sample.id);
+    const grade = checkPrediction(result, r);
+    const labels = [];
+    let mark = '';
+    if (r.revealed) {
+      const reaction = grade ? (grade.correct ? 'Correct' : 'Incorrect') : 'Ungraded';
+      const colour = r.hue ? (r.hue === result.iodine.hue ? 'Correct' : 'Incorrect') : 'Unrecorded';
+      labels.push('Reaction: ' + reaction, 'Colour: ' + colour);
+      if (reaction === 'Incorrect' || colour === 'Incorrect') mark = 'incorrect';
+      else if (grade && r.hue) mark = 'correct';
+    } else {
+      const count = Number(Boolean(r.prediction)) + Number(Boolean(r.hue));
+      labels.push(count ? count + ' / 2 saved' : 'Predict');
+    }
+    return `<td><button class="sample-button ${r.revealed ? 'revealed' : ''}" data-grade="${mark}" data-sample="${sample.id}" aria-pressed="${sample.id === state.selected}" aria-label="Sample ${sample.id}: ${esc(s.short)}, ${esc(t.name)}, ${labels.join(', ')}">${sample.id}${labels.map(label => `<span>${label}</span>`).join('')}</button></td>`;
   }).join('')}</tr>`).join('');
   $('matrix-body').querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => selectSample(b.dataset.sample)));
   const count = M.samples.filter(s => state.records[s.id].revealed).length;
-  const predicted = M.samples.filter(s => state.records[s.id].prediction.trim()).length;
-  $('progress').textContent = `${predicted} / 15 predictions · ${count} / 15 results`;
+  const predicted = M.samples.filter(s => state.records[s.id].prediction && state.records[s.id].hue).length;
+  $('progress').textContent = `${predicted} / 15 tubes with both predictions · ${count} / 15 results`;
 }
-const nextBenchStep = document.createElement('button');
-nextBenchStep.type = 'button';
-nextBenchStep.className = 'secondary';
-$('observation').closest('label').after(nextBenchStep);
-function updateNextStep() {
-  const selected = M.sample(state.selected);
-  const remaining = M.samples.filter(s => !state.records[s.id].revealed);
-  const nextPrediction = remaining.find(s => !state.records[s.id].prediction);
-  const next = nextPrediction || remaining[0];
-  nextBenchStep.hidden = next?.id === selected.id;
-  if (next) {
-    nextBenchStep.textContent = `Open sample ${next.id} to ${nextPrediction ? 'predict' : 'run'}`;
-    nextBenchStep.onclick = () => selectSample(next.id);
-  } else {
-    nextBenchStep.textContent = 'Read the full TLC plate';
-    nextBenchStep.onclick = () => {
-      state.plate = 'all';
-      save(); renderPlate();
-      $('tlc').scrollIntoView();
-      $('plate-substrate').focus({ preventScroll: true });
-    };
-  }
-}
+$('hue-options').innerHTML = Object.entries(M.iodineChoices).map(([id, choice]) =>
+  `<label><input type="radio" name="tube-hue" value="${id}"><i aria-hidden="true" style="background:${choice.swatch}"></i>${choice.label}</label>`
+).join('');
+$('tube-hues').addEventListener('change', event => {
+  const record = state.records[state.selected];
+  if (record.revealed) return;
+  record.hue = event.target.value;
+  $('run-message').textContent = '';
+  save(); renderMatrix(); renderResults();
+});
 function renderBench() {
   const r = M.result(state.selected), record = state.records[r.id], t = r.treatmentInfo;
   $('sample-number').textContent = `Sample ${r.id}`;
@@ -150,11 +147,19 @@ function renderBench() {
     const verdict = grade.correct ? 'Correct.' : `Incorrect. The expected outcome is ${grade.expected.toLowerCase()}.`;
     $('prediction-note').textContent = verdict + ' ' + r.explanation;
   }
-  $('observation').value = record.observation;
-  $('observation').disabled = !record.revealed;
+  $('tube-hues').disabled = record.revealed;
+  for (const option of $('hue-options').querySelectorAll('input')) option.checked = option.value === record.hue;
+  let feedback = '';
+  if (record.revealed) {
+    if (!record.hue) feedback = 'No colour prediction was recorded before this result was revealed.';
+    else {
+      const verdict = record.hue === r.iodine.hue ? 'Correct.' : 'Incorrect.';
+      feedback = verdict + ' Expected colour: ' + M.iodineChoices[r.iodine.hue].label + '. ' + r.iodine.note;
+    }
+  }
+  $('hue-feedback').textContent = feedback;
   $('run-sample').disabled = record.revealed;
   $('run-sample').textContent = record.revealed ? 'Result revealed' : 'Run virtual sample';
-  updateNextStep();
   $('structure-after').disabled = !record.revealed;
   if (record.revealed) {
     const colour = r.iodine.colour;
@@ -258,7 +263,7 @@ function renderPlate() {
 function renderResults() {
   $('results-body').innerHTML = M.samples.map(s => {
     const r = M.result(s.id), record = state.records[s.id];
-    return `<tr><td><span class="print-sample">Sample ${s.id}</span><button class="secondary" data-edit="${s.id}">Sample ${s.id}</button><p>${esc(r.substrateInfo.short)}<br>${esc(r.treatmentInfo.name)}</p></td><td>${esc(record.prediction || (record.revealed ? 'No prediction recorded before reveal.' : 'Not yet recorded.'))}</td><td>${record.revealed ? `${esc(r.iodine.name)}. ${esc(r.outcome)}${record.source === 'class' ? '<br><em>Revealed for class comparison.</em>' : ''}` : 'Not revealed.'}</td><td>${esc(record.observation || '—')}</td></tr>`;
+    return `<tr><td><span class="print-sample">Sample ${s.id}</span><button class="secondary" data-edit="${s.id}">Sample ${s.id}</button><p>${esc(r.substrateInfo.short)}<br>${esc(r.treatmentInfo.name)}</p></td><td>Reaction: ${esc(record.prediction || 'Unrecorded')}<br>Colour: ${esc(M.iodineChoices[record.hue]?.label || 'Unrecorded')}</td><td>${record.revealed ? `${esc(r.iodine.name)}. ${esc(r.outcome)}${record.source === 'class' ? '<br><em>Revealed for class comparison.</em>' : ''}` : 'Not revealed.'}${record.observation ? '<br>Earlier observation: ' + esc(record.observation) : ''}</td></tr>`;
   }).join('');
   $('results-body').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => selectSample(b.dataset.edit)));
 }
@@ -266,15 +271,18 @@ function render() { renderMatrix(); renderBench(); renderPlate(); renderResults(
 $('prediction').addEventListener('input', () => {
   if (state.records[state.selected].revealed) return;
   state.records[state.selected].prediction = $('prediction').value;
-  $('prediction').setCustomValidity(''); save(); renderMatrix(); renderResults(); updateNextStep();
+  $('prediction').setCustomValidity(''); $('run-message').textContent = ''; save(); renderMatrix(); renderResults();
 });
-$('observation').addEventListener('input', () => { state.records[state.selected].observation = $('observation').value; save(); renderResults(); });
 $('run-sample').addEventListener('click', () => {
   const record = state.records[state.selected];
   if (record.revealed) return;
   if (!record.prediction.trim()) {
     $('run-message').textContent = 'Record a prediction before revealing this sample.';
     $('prediction').focus(); return;
+  }
+  if (!record.hue) {
+    $('run-message').textContent = 'Choose the iodine colour you expect before running this tube.';
+    $('hue-options').querySelector('input').focus(); return;
   }
   record.revealed = true; record.source = 'individual'; after = true;
   save(); render();
@@ -316,10 +324,11 @@ function report() {
     'TLC standards (illustrative Rf): ' + M.standards.map(s => `${s.name} DP${s.dp} ${s.rf.toFixed(2)}`).join('; '), '');
   for (const s of M.samples) {
     const r = M.result(s.id), record = state.records[s.id];
-    lines.push(`SAMPLE ${s.id}: ${r.substrateInfo.name}; ${r.treatmentInfo.name}`, `Prediction: ${record.prediction || '(not recorded)'}`);
+    lines.push(`SAMPLE ${s.id}: ${r.substrateInfo.name}; ${r.treatmentInfo.name}`, `Reaction prediction: ${record.prediction || '(not recorded)'}`, `Tube colour prediction: ${M.iodineChoices[record.hue]?.label || '(not recorded)'}`);
     if (record.revealed) lines.push(`Reveal: ${record.source === 'class' ? 'class comparison' : 'individual prediction first'}`, `Iodine: ${r.iodine.name}. ${r.iodine.note}`, `Products: ${r.outcome}`, `TLC / sugar staining: ${visibleBands(r, 'char').map(b => bandDescription(b, 'char')).join('; ')}`, `TLC / iodine: ${visibleBands(r, 'iodine').map(b => bandDescription(b, 'iodine')).join('; ')}`);
     else lines.push('Result: not revealed.');
-    lines.push(`Your interpretation: ${record.observation || '(not recorded)'}`, '');
+    if (record.observation) lines.push(`Earlier observation: ${record.observation}`);
+    lines.push('');
   }
   const prompts = { 'tlc-answer': 'TLC assignments and uncertainty', 'iodine-answer': 'Iodine versus sugar staining', controls: 'Controls and heat treatment', conclusion: 'Conclusion', transfer: 'Transfer to brewing / resistant starch' };
   Object.entries(prompts).filter(([key]) => state.answers[key]).forEach(([key, title]) => lines.push(title.toUpperCase(), state.answers[key] || '(not recorded)', ''));
