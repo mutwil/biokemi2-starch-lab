@@ -59,3 +59,5 @@ label[data-legacy-response][hidden] { display: none; }
   border-radius: 14px;
 }
 @media print { #starch-model { display: none; } }
+
+.substrate-image { display: block; width: 100%; height: auto; border-radius: 8px; }
