@@ -39,7 +39,7 @@ try {
     for (const s of M.samples) {
       const r = saved.records?.[s.id];
       if (r && typeof r.prediction === 'string' && typeof r.observation === 'string') {
-        state.records[s.id] = { prediction: r.prediction, hue: Object.hasOwn(M.iodineChoices, r.hue) ? r.hue : '', observation: r.observation, revealed: r.revealed === true, source: r.source === 'class' ? 'class' : 'individual' };
+        state.records[s.id] = { prediction: r.prediction, hue: Object.hasOwn(M.iodineChoices, r.hue) ? r.hue : '', observation: r.observation, revealed: r.revealed === true, reviewed: r.reviewed === true, source: r.source === 'class' ? 'class' : 'individual' };
       }
     }
   }
@@ -86,6 +86,15 @@ function checkPrediction(result, record) {
   const expected = outcomes[result.extent];
   return { expected, correct: record.prediction === expected };
 }
+function annotatedSampleCount() {
+  return M.samples.filter(({id}) => {
+    const record = state.records[id];
+    return record.prediction && record.hue;
+  }).length;
+}
+function canResetSamples() {
+  return annotatedSampleCount() === M.samples.length;
+}
 function renderMatrix() {
   $('matrix-body').innerHTML = M.substrates.map(s => `<tr><th scope="row">${esc(s.short)}</th>${M.treatments.map(t => {
     const sample = M.samples.find(x => x.substrate === s.id && x.treatment === t.id), r = state.records[sample.id];
@@ -107,15 +116,12 @@ function renderMatrix() {
   }).join('')}</tr>`).join('');
   $('matrix-body').querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => selectSample(b.dataset.sample)));
   const count = M.samples.filter(s => state.records[s.id].revealed).length;
-  const selected = state.records[state.selected];
-  $('reset-reaction').disabled = !selected.prediction;
-  $('reset-colour').disabled = !selected.hue;
-  $('reset-sample').disabled = !selected.prediction && !selected.hue && !selected.revealed;
-  $('reset-all-samples').disabled = !M.samples.some(s => {
-    const record = state.records[s.id];
-    return record.prediction || record.hue || record.revealed;
-  });
-  const predicted = M.samples.filter(s => state.records[s.id].prediction && state.records[s.id].hue).length;
+  const predicted = annotatedSampleCount();
+  const locked = predicted < M.samples.length;
+  for (const id of ['reset-reaction', 'reset-colour', 'reset-sample', 'reset-all-samples']) {
+    $(id).disabled = locked;
+  }
+  $('reset').textContent = locked ? 'Clear other workbook answers' : 'Clear all workbook answers';
   $('progress').textContent = `${predicted} / 15 tubes with both predictions · ${count} / 15 results`;
 }
 $('hue-options').innerHTML = Object.entries(M.iodineChoices).map(([id, choice]) =>
@@ -123,10 +129,11 @@ $('hue-options').innerHTML = Object.entries(M.iodineChoices).map(([id, choice]) 
 ).join('');
 $('tube-hues').addEventListener('change', event => {
   const record = state.records[state.selected];
-  if (record.revealed) return;
+  if (record.revealed && record.hue) return;
+  if (record.revealed) record.reviewed = true;
   record.hue = event.target.value;
   $('run-message').textContent = '';
-  save(); renderMatrix(); renderResults();
+  save(); render();
 });
 function renderBench() {
   const r = M.result(state.selected), record = state.records[r.id], t = r.treatmentInfo;
@@ -146,20 +153,20 @@ function renderBench() {
     prediction.add(old);
   }
   prediction.value = record.prediction;
-  prediction.disabled = record.revealed;
+  prediction.disabled = record.revealed && Boolean(record.prediction);
   $('prediction-note').textContent = record.revealed
-    ? (record.prediction ? 'Your earlier prediction is saved with this sample.' : 'The class reveal opened this sample before a prediction was recorded.')
+    ? (record.prediction ? 'Your earlier prediction is saved with this sample.' : 'This saved result has no reaction prediction. Choose a reaction to annotate it for review.')
     : 'Predict the outcome for each of the 15 samples. Then run them and check your predictions in the matrix.';
   const grade = checkPrediction(r, record);
   if (grade) {
     const verdict = grade.correct ? 'Correct.' : `Incorrect. The expected outcome is ${grade.expected.toLowerCase()}.`;
     $('prediction-note').textContent = verdict + ' ' + r.explanation;
   }
-  $('tube-hues').disabled = record.revealed;
+  $('tube-hues').disabled = record.revealed && Boolean(record.hue);
   for (const option of $('hue-options').querySelectorAll('input')) option.checked = option.value === record.hue;
   let feedback = '';
   if (record.revealed) {
-    if (!record.hue) feedback = 'No colour prediction was recorded before this result was revealed.';
+    if (!record.hue) feedback = 'This saved result predates the colour question. Choose a colour to annotate it for review.';
     else {
       const verdict = record.hue === r.iodine.hue ? 'Correct.' : 'Incorrect.';
       feedback = verdict + ' Expected colour: ' + M.iodineChoices[r.iodine.hue].label + '. ' + r.iodine.note;
@@ -277,16 +284,20 @@ function renderResults() {
 }
 function render() { renderMatrix(); renderBench(); renderPlate(); renderResults(); }
 $('prediction').addEventListener('input', () => {
-  if (state.records[state.selected].revealed) return;
-  state.records[state.selected].prediction = $('prediction').value;
-  $('prediction').setCustomValidity(''); $('run-message').textContent = ''; save(); renderMatrix(); renderResults();
+  const record = state.records[state.selected];
+  if (record.revealed && record.prediction) return;
+  if (record.revealed) record.reviewed = true;
+  record.prediction = $('prediction').value;
+  $('prediction').setCustomValidity(''); $('run-message').textContent = ''; save(); render();
 });
 function resetPredictions(ids, fields, message) {
+  if (!canResetSamples()) return;
   for (const id of ids) {
     const record = state.records[id];
     for (const field of fields) record[field] = '';
     record.revealed = false;
     record.source = '';
+    record.reviewed = false;
   }
   after = false;
   save();
@@ -362,6 +373,7 @@ function report() {
   for (const s of M.samples) {
     const r = M.result(s.id), record = state.records[s.id];
     lines.push(`SAMPLE ${s.id}: ${r.substrateInfo.name}; ${r.treatmentInfo.name}`, `Reaction prediction: ${record.prediction || '(not recorded)'}`, `Tube colour prediction: ${M.iodineChoices[record.hue]?.label || '(not recorded)'}`);
+    if (record.reviewed) lines.push('This sample includes an annotation made after its earlier result was revealed.');
     if (record.revealed) lines.push(`Reveal: ${record.source === 'class' ? 'class comparison' : 'individual prediction first'}`, `Iodine: ${r.iodine.name}. ${r.iodine.note}`, `Products: ${r.outcome}`, `TLC / sugar staining: ${visibleBands(r, 'char').map(b => bandDescription(b, 'char')).join('; ')}`, `TLC / iodine: ${visibleBands(r, 'iodine').map(b => bandDescription(b, 'iodine')).join('; ')}`);
     else lines.push('Result: not revealed.');
     if (record.observation) lines.push(`Earlier observation: ${record.observation}`);
@@ -386,8 +398,17 @@ window.addEventListener('beforeprint', () => {
 });
 window.addEventListener('afterprint', () => document.querySelectorAll('.print-answer').forEach(el => el.remove()));
 $('reset').addEventListener('click', () => {
-  if (!window.confirm('Clear ALL workbook answers, including lecture notes, theory, lab predictions and exam answers? Download your day notebook first.')) return;
-  state = blank(); after = false;
+  const includeSamples = canResetSamples();
+  const message = includeSamples
+    ? 'Clear ALL workbook answers, including the 15 sample predictions?'
+    : 'Clear your other workbook answers? Your sample predictions and results will be kept.';
+  if (!window.confirm(message)) return;
+  if (includeSamples) {
+    state = blank();
+    after = false;
+  } else {
+    state.answers = {};
+  }
   answerFields.forEach(input => restoreAnswer(input, ''));
   document.querySelectorAll('[data-legacy-response]').forEach(label => label.hidden = true);
   document.querySelectorAll('.selection-feedback, .check-summary').forEach(note => note.textContent = '');
